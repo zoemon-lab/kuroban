@@ -181,7 +181,7 @@ label.c{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15px}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{min-height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px}#toast button:empty{display:none}
 
-@media (max-height:760px) and (min-width:980px){#timer:not(.full) .pre{height:36px}#timer:not(.full) .go{height:40px}#timer:not(.full) .re{height:34px}.time{font-size:calc(min(12.6vw,136px)*var(--ts,1))}}
+@media (max-height:760px) and (min-width:980px){#timer:not(.full) #tmSub{-webkit-line-clamp:1}#timer:not(.full) .pre{height:36px}#timer:not(.full) .go{height:40px}#timer:not(.full) .re{height:34px}.time{font-size:calc(min(12.6vw,136px)*var(--ts,1))}}
 /* 縦向き */
 @media (orientation:portrait) and (min-width:700px),(min-width:700px) and (max-width:979px){
  .board{min-height:960px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(270px,1.05fr) minmax(270px,1.25fr) minmax(200px,.85fr) minmax(150px,.7fr);grid-template-areas:"clock clock" "timer todo" "week week" "low low"}
@@ -249,6 +249,87 @@ body[data-theme=sumi]{background:#100f0e url(washi.jpg) center/cover}
 [data-theme=type] .tl .e i{height:10px;border-radius:0}[data-theme=type] .tl .now{width:4px;margin-left:-2px;box-shadow:none}[data-theme=type] .tl .e.cur i{box-shadow:none}
 [data-theme=type] #face{fill:#262626;stroke:none}[data-theme=type] .hand{display:none}[data-theme=type] #pie{fill:#8c8c8c}[data-theme=type] .run #pie{fill:#fff}[data-theme=type] .soon.run #pie{fill:var(--red)}
 
+/* ===== 黒と白だけのデザイン ===== */
+[data-theme=line],[data-theme=invert],[data-theme=draft],[data-theme=dots],[data-theme=marble],[data-theme=stars],[data-theme=flip]{--g1:255 255 255;--g2:120 120 120;--tile:#000;--up:#1b1b1b;--line:#2c2c2c;--line2:#666;--ink:#fff;--sub:#a6a6a6;--ev:#1a1a1a;--evn:#363636;--well:#000;--dlg:#101010;--btn:#2a2a2a}
+[data-theme=line]{--disp:"HelveticaNeue-UltraLight","Helvetica Neue",sans-serif;--dispw:100;--num:"HelveticaNeue-Light","Helvetica Neue",sans-serif;--ts:1.08;--r:22px;--up:transparent;--ev:transparent;--evn:transparent}
+[data-theme=invert]{--disp:"HelveticaNeue-Bold","Helvetica Neue",sans-serif;--dispw:700;--num:"HelveticaNeue-Medium","Helvetica Neue",sans-serif;--ts:1.02;--r:4px;--tile:#0e0e0e}
+[data-theme=draft]{--disp:"HelveticaNeue-Bold","Helvetica Neue",sans-serif;--dispw:700;--num:Menlo,ui-monospace,monospace;--ts:1;--r:0px;--up:rgba(255,255,255,.07);--ev:transparent;--evn:rgba(255,255,255,.1);--sub:#b4b4b4}
+[data-theme=dots]{--disp:Menlo,ui-monospace,monospace;--dispw:400;--num:Menlo,ui-monospace,monospace;--ts:1;--r:22px}
+[data-theme=marble]{--disp:"Bodoni 72",Didot,serif;--dispw:400;--num:"Bodoni 72",Didot,serif;--hd:"Hiragino Mincho ProN",serif;--ts:1.12;--r:3px;--tile:rgba(0,0,0,.66);--up:rgba(255,255,255,.1);--ev:rgba(255,255,255,.08);--evn:rgba(255,255,255,.18);--well:rgba(0,0,0,.5);--sub:#b8b8b8}
+[data-theme=stars]{--disp:"Avenir Next","Helvetica Neue",sans-serif;--dispw:300;--num:"Avenir Next","Helvetica Neue",sans-serif;--ts:.94;--r:14px;--tile:rgba(10,10,10,.86);--up:#1c1c1c}
+[data-theme=flip]{--disp:"HelveticaNeue-CondensedBold","Avenir Next Condensed",sans-serif;--dispw:700;--num:"HelveticaNeue-CondensedBold","Avenir Next Condensed",sans-serif;--ts:.9;--r:8px;--tile:#0a0a0a}
+body[data-mono]{--red:#fff}
+[data-mono] .td .m small .late,[data-mono] .cd .n.hot{background:#fff;color:#000;padding:0 7px;border-radius:min(var(--r,0px),6px)}[data-mono] .cd .n.hot{line-height:1.25}[data-mono] .bt.r{text-decoration:underline;text-underline-offset:4px}
+[data-mono] .soon.run .dial svg{animation:so 1s ease-in-out infinite alternate}@keyframes so{to{opacity:.35}}@media (prefers-reduced-motion:reduce){[data-mono] .soon.run .dial svg{animation:none}}
+[data-r] :where(.tabs,.tab,.pre,.go,.re,.add,.day,.ev,.bt,dialog),[data-r] .when button{border-radius:var(--r)}
+[data-r] .day.now .d .n{border-radius:min(var(--r),9px)}
+[data-theme=dots] .ev{border-radius:12px}[data-theme=line] dialog{border-radius:0}
+:is([data-theme=line],[data-theme=invert],[data-theme=draft],[data-theme=dots],[data-theme=marble],[data-theme=flip]) .sky{display:none}
+#art{display:none}#arcs path{fill:none;stroke:#fff;display:none}#donut,#dot,#cross,#dgrid{display:none}
+:is([data-theme=line],[data-theme=draft],[data-theme=dots],[data-theme=stars],[data-theme=flip],[data-theme=invert]) .hand{display:none}
+
+/* 白線：線の細さだけで見せる */
+[data-theme=line] .p{border-radius:0;border-top:1px solid #3a3a3a}[data-theme=line] #clock,[data-theme=line] #timer{border-top:0}
+[data-theme=line] :is(.tabs){background:none;padding:0}[data-theme=line] .tab{border-radius:0;border-bottom:1px solid #333;font-weight:400}[data-theme=line] .tab[aria-pressed=true]{border-color:#fff;font-weight:400}
+[data-theme=line] :is(.add,.re,.day.now){box-shadow:inset 0 0 0 1px #4a4a4a}[data-theme=line] .day.now{border-radius:12px}[data-theme=line] .add:focus-within{box-shadow:inset 0 0 0 1px #fff}
+[data-theme=line] .when button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff;font-weight:400}[data-theme=line] .pre[aria-pressed=true]{box-shadow:inset 0 0 0 1px #fff}
+[data-theme=line] .ev{border-radius:0;border-left:1px solid #777;padding:1px 0 2px 8px;margin-top:8px}[data-theme=line] .day.now .ev.cur{background:none;color:#fff;border-left:3px solid #fff}
+[data-theme=line] :is(.go,.bt.m){background:none;color:#fff;box-shadow:inset 0 0 0 1px #fff;font-weight:400}[data-theme=line] .run .go{color:#fff}[data-theme=line] :is(.h h2,#dt,.td .m b,.next .v){font-weight:400}
+[data-theme=line] .tl .e i{height:1px;border-radius:0;background:#fff;margin:9px 0 7px}[data-theme=line] .tl .e.end i{background:#666}[data-theme=line] .tl .e.cur i{height:3px;margin:8px 0 6px;box-shadow:none}[data-theme=line] .tl .now{width:1px;margin:0;height:30px;top:14px;box-shadow:none}
+[data-theme=line] #pie{display:none}[data-theme=line] #face{fill:none;stroke:#444;stroke-width:1}[data-theme=line] #arcs path:first-child{display:inline;stroke-width:2.2}[data-theme=line] #dot{display:inline}[data-theme=line] #pct{display:inline;fill:#fff;font-size:46px}
+[data-theme=line] .tk line{stroke:#555;stroke-width:.7}[data-theme=line] .td .st,[data-theme=line] .ib svg{stroke-width:1.2}
+
+/* 反転：時計は白い面に黒。タイマーは動いている間だけ白くなる */
+[data-theme=invert] .p{border-radius:4px}
+[data-theme=invert] #clock,[data-theme=invert] #timer.run,[data-theme=invert] #timer.run.full{--g1:0 0 0;--ink:#000;--sub:#565656;--up:#e4e4e4;--well:#ececec;background:#fff;color:#000}
+[data-theme=invert] #clock :is(.next,.next .k,.time i,#dt small){color:#000;text-shadow:none}[data-theme=invert] #clock .next .k{color:#565656}
+[data-theme=invert] #clock :is(.tl .e i){height:8px;border-radius:0;background:#8a8a8a}[data-theme=invert] #clock .tl .e.end i{background:#cfcfcf}[data-theme=invert] #clock .tl .e.cur i{background:#000;box-shadow:none}[data-theme=invert] #clock .tl .now{box-shadow:none;width:3px;margin-left:-1.5px}
+[data-theme=invert] .run .go{background:#000;color:#fff}[data-theme=invert] .day.now{background:#fff;--ink:#000;--sub:#565656;--g1:0 0 0;--on:#fff;--evn:#e6e6e6;color:#000}[data-theme=invert] .day.now .d{color:#000}
+[data-theme=invert] #face{fill:#262626}[data-theme=invert] .run #face{fill:#dcdcdc}[data-theme=invert] #pie{fill:#8a8a8a}[data-theme=invert] .run #pie{fill:#000}[data-theme=invert] .tab[aria-pressed=true]{background:#fff;color:#000}[data-theme=invert] .run .tab[aria-pressed=true]{background:#000;color:#fff}
+[data-theme=invert] .bar i{background:#fff}
+
+/* 製図：方眼と寸法線、ふちどりの数字、斜線のぬり */
+body[data-theme=draft]{background:linear-gradient(rgba(255,255,255,.085) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(255,255,255,.085) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/20px 20px,#000}
+[data-theme=draft] .p,[data-theme=draft] #clock{border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.17);--c:linear-gradient(#fff,#fff);background:var(--c) 0 0/16px 2px,var(--c) 0 0/2px 16px,var(--c) 100% 0/16px 2px,var(--c) 100% 0/2px 16px,var(--c) 0 100%/16px 2px,var(--c) 0 100%/2px 16px,var(--c) 100% 100%/16px 2px,var(--c) 100% 100%/2px 16px;background-repeat:no-repeat;background-color:transparent}
+[data-theme=draft] #timer.full{background-color:#000}
+[data-theme=draft] .time :is(.dd,.co){color:transparent;-webkit-text-stroke:1.6px #fff}[data-theme=draft] .next .c{font-family:var(--num);font-weight:400;font-size:clamp(34px,3.7vw,50px)}[data-theme=draft] .dig{font-family:var(--num);font-weight:400;font-size:33px}[data-theme=draft] .dig.l{font-size:25px}[data-theme=draft] .full .dig{font-size:min(9.5vw,120px)}[data-theme=draft] .full .dig.l{font-size:min(7vw,86px)}
+[data-theme=draft] .dd{width:.62em}[data-theme=draft] .co{width:.4em}
+[data-theme=draft] .tl{border-top:1px solid #777;margin-top:6px;height:60px}[data-theme=draft] .tl .hr{top:5px}[data-theme=draft] .tl .hr:before{content:"";position:absolute;left:50%;top:-10px;height:10px;width:1px;background:#999}
+[data-theme=draft] .tl .e i{height:11px;margin:5px 0 3px;border-radius:0;border:1px solid #ddd;background:repeating-linear-gradient(135deg,rgba(255,255,255,.6) 0 1px,transparent 1px 5px)}[data-theme=draft] .tl .e.end i{border-color:#777;background:none}[data-theme=draft] .tl .e.cur i{background:#fff;box-shadow:none}[data-theme=draft] .tl .now{box-shadow:none;top:-6px;height:44px}
+[data-theme=draft] :is(.ev,.pre,.re,.add,.tabs){box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}[data-theme=draft] .pre[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff}[data-theme=draft] .day.now .ev.cur{background:#fff}[data-theme=draft] .n{letter-spacing:-.04em}
+[data-theme=draft] #face{fill:none;stroke:#fff;stroke-width:1.2}[data-theme=draft] #pie,[data-theme=draft] .run #pie{fill:url(#hatch);stroke:#fff;stroke-width:1.6}[data-theme=draft] #cross{display:inline;stroke:rgba(255,255,255,.5);stroke-width:.7;stroke-dasharray:9 3 2 3}[data-theme=draft] .tk text{font-size:11px}
+
+/* ドット：点の集まりだけで数字も時間も描く */
+[data-theme=dots] .p{border-radius:22px;box-shadow:inset 0 0 0 1px #262626}[data-theme=dots] #clock{background:#000}
+[data-theme=dots] .dd svg,[data-theme=dots] .co svg{height:.78em;width:auto;display:block;margin:auto;fill:#fff;overflow:visible}[data-theme=dots] .dd svg .o{fill:#2a2a2a}[data-theme=dots] .dd{width:.64em}[data-theme=dots] .co{width:.3em}[data-theme=dots] .time{display:flex;align-items:flex-end;padding-top:.06em}[data-theme=dots] .time>span{display:flex}[data-theme=dots] .time i{line-height:1}[data-theme=dots] .dig{display:flex;padding:4px 0}
+[data-theme=dots] .next .c{font-weight:400;font-size:clamp(34px,3.6vw,48px);letter-spacing:-.05em}[data-theme=dots] .n{letter-spacing:-.05em}
+[data-theme=dots] .tl .e i{height:8px;margin:6px 0 3px;border-radius:0;background:radial-gradient(circle,#c4c4c4 2.4px,transparent 2.9px) 0 50%/8px 8px}[data-theme=dots] .tl .e.end i{background-image:radial-gradient(circle,#595959 2.4px,transparent 2.9px)}[data-theme=dots] .tl .e.cur i{background:radial-gradient(circle,#fff 3.1px,transparent 3.6px) 0 50%/8px 8px;box-shadow:none}[data-theme=dots] .tl .now{width:8px;height:8px;margin-left:-4px;border-radius:50%;top:15px;box-shadow:0 0 12px #fff}
+[data-theme=dots] :is(#face,#pie){display:none}[data-theme=dots] #dgrid{display:inline;fill:#2b2b2b}[data-theme=dots] #dgrid .on{fill:#a8a8a8}[data-theme=dots] .run #dgrid .on{fill:#fff}[data-theme=dots] .tk line{display:none}[data-theme=dots] .tk text{font-size:12px}
+
+/* 黒大理石 */
+body[data-theme=marble]{background:#0a0a0a url(marble.jpg) center/cover}[data-theme=marble] #timer.full{background:#0a0a0a url(marble.jpg) center/cover}
+[data-theme=marble] .p{border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}[data-theme=marble] #clock{background:linear-gradient(180deg,rgba(0,0,0,.12) 30%,rgba(0,0,0,.6));box-shadow:none}
+[data-theme=marble] #clock .ib{color:#fff;text-shadow:0 0 6px #000,0 0 4px #000}[data-theme=marble] .time{text-shadow:0 0 26px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8)}[data-theme=marble] .tl :is(.hr,.e span){text-shadow:0 0 5px #000,0 0 5px #000}[data-theme=marble] .tl .hr{color:#ddd}
+[data-theme=marble] .tl .e i{height:3px;border-radius:0;background:#cfcfcf}[data-theme=marble] .tl .e.end i{background:#858585}[data-theme=marble] .tl .e.cur i{background:#fff;height:5px;margin:7px 0 5px}
+[data-theme=marble] #face{fill:#000;stroke:#fff;stroke-width:1.4}[data-theme=marble] #pie{fill:url(#mw)}[data-theme=marble] .run #pie{fill:url(#mw)}[data-theme=marble] .hand{stroke:#000;stroke-width:2;filter:none!important}
+
+/* 星の軌跡：北の空を回る星。回り方が時刻 */
+[data-theme=stars] .p{border-radius:14px}[data-theme=stars] #clock{background:#000;border-radius:0}[data-theme=stars] .sky{inset:0;-webkit-mask-image:linear-gradient(#000 52%,transparent 80%);mask-image:linear-gradient(#000 52%,transparent 80%)}[data-theme=stars] .sky:before,[data-theme=stars] .sky:after{display:none}[data-theme=stars] #art{display:block;position:absolute;inset:0;width:100%;height:100%}
+[data-theme=stars] #art path{fill:none;stroke:#fff;stroke-linecap:round}[data-theme=stars] .time{text-shadow:0 0 30px #000,0 0 10px #000,0 0 3px #000}[data-theme=stars] .next{text-shadow:0 0 12px #000,0 0 5px #000,0 0 3px #000}
+[data-theme=stars] :is(#face,#pie){display:none}[data-theme=stars] #arcs path{display:inline;stroke-linecap:round;stroke-width:3.4}[data-theme=stars] #arcs path:nth-child(2){opacity:.62;stroke-width:2.6}[data-theme=stars] #arcs path:nth-child(3){opacity:.4;stroke-width:2}[data-theme=stars] #arcs path:nth-child(4){opacity:.25;stroke-width:1.5}[data-theme=stars] #arcs path:nth-child(5){opacity:.16;stroke-width:1.2}
+[data-theme=stars] #dot{display:inline;filter:drop-shadow(0 0 5px #fff)}[data-theme=stars] #timer:not(.run) #arcs{opacity:.6}
+
+/* パタパタ：空港や駅の反転フラップ */
+[data-theme=flip] .p{border-radius:16px}[data-theme=flip] #clock{background:#000}
+[data-theme=flip] .time .dd,[data-theme=flip] .dig .dd{position:relative;width:calc(var(--dw) + .14em);margin-right:.045em;border-radius:.075em;background:linear-gradient(#2d2d2d,#222 49.5%,#131313 50.5%,#1c1c1c);line-height:1.06;padding:.02em 0;box-shadow:0 .02em .05em #000,inset 0 1px 0 rgba(255,255,255,.14)}
+[data-theme=flip] :is(.time,.dig) .dd:after{content:"";position:absolute;left:0;right:0;top:50%;height:max(2px,.018em);margin-top:-1px;background:#000}[data-theme=flip] .co{width:.24em;margin-right:.045em}
+[data-theme=flip] .dig{font-size:38px}[data-theme=flip] .dig.l{font-size:26px}[data-theme=flip] .full .dig{font-size:min(11vw,150px)}[data-theme=flip] .full .dig.l{font-size:min(7.6vw,100px)}
+[data-theme=flip] .fl{animation:fp .42s cubic-bezier(.3,.1,.3,1)}@keyframes fp{0%{transform:perspective(4em) rotateX(-88deg);filter:brightness(.4)}70%{transform:perspective(4em) rotateX(12deg)}100%{transform:none}}@media (prefers-reduced-motion:reduce){[data-theme=flip] .fl{animation:none}}
+[data-theme=flip] .day .d .n{background:linear-gradient(#2d2d2d 49%,#000 49% 53%,#1a1a1a 53%);border-radius:5px;min-width:34px;text-align:center}[data-theme=flip] .day.now .d .n{background:linear-gradient(#fff 48%,#777 48% 53%,#e6e6e6 53%)}
+[data-theme=flip] .tl .e i{height:9px;border-radius:2px;margin:6px 0 3px;background:linear-gradient(#a8a8a8 45%,#000 45% 58%,#848484 58%)}[data-theme=flip] .tl .e.end i{background:linear-gradient(#4a4a4a 45%,#000 45% 58%,#393939 58%)}[data-theme=flip] .tl .e.cur i{background:linear-gradient(#fff 45%,#000 45% 58%,#ddd 58%);box-shadow:none}[data-theme=flip] .tl .now{box-shadow:none}
+[data-theme=flip] :is(#pie,#face){display:none}[data-theme=flip] #donut{display:inline;fill:none;stroke:#8c8c8c;stroke-width:30}[data-theme=flip] .run #donut{stroke:#fff}[data-theme=flip] #donutb{display:inline}#donutb{display:none;fill:none;stroke:#1f1f1f;stroke-width:30}[data-theme=flip] #pct{display:inline;fill:#fff;font-size:34px}
+@media (max-height:760px) and (min-width:980px){[data-theme=flip] #timer:not(.full) .dig{font-size:33px}[data-theme=flip] #timer:not(.full) .sd{gap:5px}}
+
 /* 見本の小窓 */
 .ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-items:start}
 .th{text-align:left;color:var(--ink)}
@@ -257,21 +338,29 @@ body[data-theme=sumi]{background:#100f0e url(washi.jpg) center/cover}
 .th .v:before{content:"";width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--up) 0 32%,rgb(var(--g1)) 32%)}
 .th[aria-pressed=true] .v{outline:3px solid #fff;outline-offset:2px}
 .th b{display:block;font:600 15px "Hiragino Sans",sans-serif;color:#fff;margin-top:8px}.th small{display:block;font:400 12px/1.5 "Hiragino Sans",sans-serif;color:#c4c4c4}
-dialog.wide{width:min(660px,calc(100vw - 24px))}
+.ths h4{grid-column:1/-1;margin:6px 0 -2px;font:600 14px "Hiragino Sans",sans-serif;color:#c4c4c4}
+.th[data-theme=marble] .v{background:url(marble.jpg) 18% 40%/760px}.th[data-theme=invert] .v{background:#fff;color:#000}.th[data-theme=invert] .v:before{background:conic-gradient(#dcdcdc 0 32%,#000 32%)}
+.th[data-theme=draft] .v{background:linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px) 0 0/16px 16px,#000;color:transparent;-webkit-text-stroke:1px #fff}.th[data-theme=draft] .v:before{background:repeating-linear-gradient(135deg,#fff 0 1px,transparent 1px 5px);border:1px solid #fff}
+.th[data-theme=line] .v:before,.th[data-theme=stars] .v:before{background:none;border:1.5px solid #fff;border-right-color:#444}.th[data-theme=flip] .v:before{background:none;border:9px solid #fff;border-top-color:#333}.th[data-theme=dots] .v:before{background:radial-gradient(circle,#fff 2px,transparent 2.6px) 0 0/7.6px 7.6px}
+.th[data-theme=dots] .v{font-size:38px}.th[data-theme=dots] .v .co{width:.3em}.th .v span{flex:none}.th .v .g{display:flex}
+.th[data-theme=type] .v:before{background:conic-gradient(#333 0 32%,#fff 32%)}.wdh{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--sub)}.wdh span{flex:1}.wdh .bt{min-height:40px;font-size:14px;color:var(--ink)}
+.wds{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.wds label{position:relative}.wds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.wds span{display:grid;place-items:center;height:48px;border-radius:min(var(--r,12px),12px);background:var(--btn);color:var(--sub);font-size:16px}.wds input:checked+span{background:var(--ink);color:#000;font-weight:700}.wds input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+dialog.wide{width:min(800px,calc(100vw - 24px))}
 </style>
 </head>
-<body data-theme="horizon">
+<body data-theme="flip" data-mono data-r>
 <main class="board">
  <section class="p" id="clock" aria-label="時計と今日の予定">
-  <div class="sky" aria-hidden="true"></div>
+  <div class="sky" aria-hidden="true"><svg id="art" viewBox="0 0 800 310" preserveAspectRatio="xMidYMid slice"><g id="trail"></g></svg></div>
   <div class="h"><div id="dt"></div><button class="ib" data-a="theme">デザイン</button><button class="ib" data-a="set" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
-  <div class="mid"><div class="time n"><span id="hm"></span><i id="ss"></i></div><div class="next" id="next"></div></div>
+  <div class="mid"><div class="time n"><span id="hm" role="img"></span><i id="ss"></i></div><div class="next" id="next"></div></div>
   <div class="tl" id="tl"></div>
  </section>
  <section class="p" id="timer" aria-label="タイマー">
   <div class="h"><div class="tabs" id="tmTabs"></div><button class="ib" data-a="full" id="fullB" aria-label="タイマーを大きく表示"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div>
   <div class="tb">
-   <button class="dial" data-a="custom" aria-label="時間を決める"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="pg" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="78"><stop offset="0" style="stop-color:rgb(var(--g2))"/><stop offset=".55" style="stop-color:rgb(var(--g2))"/><stop offset="1" style="stop-color:rgb(var(--g1))"/></radialGradient></defs><circle id="face" cx="100" cy="100" r="78"/><path id="pie"/><g id="segs"></g><g class="tk" id="tk"></g><line class="hand" id="hand" x1="100" y1="100" x2="100" y2="18"/><text id="pct" x="100" y="103"></text></svg></button>
+   <button class="dial" data-a="custom" aria-label="時間を決める"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="pg" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="78"><stop offset="0" style="stop-color:rgb(var(--g2))"/><stop offset=".55" style="stop-color:rgb(var(--g2))"/><stop offset="1" style="stop-color:rgb(var(--g1))"/></radialGradient><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V6" stroke="#fff" stroke-width="1.5"/></pattern><linearGradient id="mw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#d2d2d2"/><stop offset=".62" stop-color="#fafafa"/><stop offset="1" stop-color="#b4b4b4"/></linearGradient></defs><circle id="face" cx="100" cy="100" r="78"/><path id="pie"/><circle id="donutb" cx="100" cy="100" r="63"/><path id="donut"/><path id="cross" d="M100 0V200M0 100H200"/><g id="dgrid"></g><g id="segs"></g><g id="arcs"><path/><path/><path/><path/><path/></g><circle id="dot" cx="100" cy="22" r="5" fill="#fff"/><g class="tk" id="tk"></g><line class="hand" id="hand" x1="100" y1="100" x2="100" y2="18"/><text id="pct" x="100" y="103"></text></svg></button>
    <div class="sd"><button class="dig" id="tmNum" data-a="custom" aria-label="時間を決める"></button><div class="lb"><span id="tmTop"></span><span id="tmSub"></span></div><button class="go" data-a="go" id="tmGo"></button><button class="re" data-a="reset">リセット</button></div>
    <div id="tmPre"></div>
   </div>
@@ -288,7 +377,7 @@ dialog.wide{width:min(660px,calc(100vw - 24px))}
   <div class="bar"><i id="tdBar"></i></div>
  </section>
  <div id="low">
-  <section class="p" aria-label="毎日の確認"><div class="h"><h2 id="rtT">毎日の確認</h2><button class="ib" data-a="rtEdit">編集</button></div><div class="sc" id="rts"></div></section>
+  <section class="p" aria-label="日課"><div class="h"><h2 id="rtT">日課</h2><button class="ib" data-a="rtEdit" aria-label="日課の設定">設定</button></div><div class="sc" id="rts"></div></section>
   <section class="p" aria-label="あと何日"><div class="h"><h2>あと何日</h2><button class="ib" data-a="cdNew" aria-label="あと何日を足す"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div class="sc" id="cds"></div></section>
   <section class="p" aria-label="メモ"><div class="h"><h2>メモ</h2><button class="ib" data-a="memoTodo" style="padding:0 6px">行をTodoへ</button></div><textarea id="memo" placeholder="電話の内容、思いついたことなど" aria-label="メモ"></textarea></section>
  </div>
@@ -313,7 +402,11 @@ const durT=m=>m>=60?`${Math.floor(m/60)}時間${m%60?m%60+'分':''}`:`${m}分`;
 const memoH={};const put=(id,h)=>{if(memoH[id]!==h){memoH[id]=h;document.getElementById(id).innerHTML=h}};
 
 // 数字を同じ幅で並べる（どの書体でも時計がゆれない）
-const dg=x=>[...x].map(c=>c===':'?'<span class="co">:</span>':`<span class="dd">${c}</span>`).join('');
+const GL=['01110 10001 10001 10001 10001 10001 01110','00100 01100 00100 00100 00100 00100 01110','01110 10001 00001 00110 01000 10000 11111','01110 10001 00001 00110 00001 10001 01110','00010 00110 01010 10010 11111 00010 00010','11111 10000 11110 00001 00001 10001 01110','00110 01000 10000 11110 10001 10001 01110','11111 00001 00010 00100 01000 01000 01000','01110 10001 10001 01110 10001 10001 01110','01110 10001 10001 01111 00001 00010 01100'].map(g=>`<svg viewBox="0 0 5 7" aria-hidden="true">${g.split(' ').map((w,y)=>[...w].map((b,x)=>`<circle cx="${x+.5}" cy="${y+.5}" r=".41"${b==='1'?'':' class="o"'}/>`).join('')).join('')}</svg>`);
+const CO='<svg viewBox="0 0 1 7" aria-hidden="true"><circle cx=".5" cy="2.5" r=".41"/><circle cx=".5" cy="4.5" r=".41"/></svg>';
+const dg=(x,d=S.opt.theme==='dots')=>[...x].map(c=>c===':'?`<span class="co">${d?CO:':'}</span>`:`<span class="dd">${d?GL[c]:c}</span>`).join('');
+// 数字を書きかえて、変わった所だけにパタパタの印をつける
+function setDg(el,x){const o=el.dataset.x||'';if(o===x)return;el.innerHTML=dg(x);el.setAttribute('aria-label',x);el.dataset.x=x;if(o.length===x.length)[...x].forEach((c,i)=>{if(c!==o[i]&&c!==':')el.children[i].classList.add('fl')})}
 
 /* 祝日 */
 const nth=(y,m,n)=>1+((8-new Date(y,m-1,1).getDay())%7)+(n-1)*7,HC={};
@@ -325,13 +418,13 @@ const hol=k=>S.opt.hol?holidays(+k.slice(0,4))[k]||'':'';
 
 /* 保存 */
 const KEY='kuroban.v1';
-const DEF=()=>({todos:[],events:[],routine:[],rdone:{},counts:[],memo:'',focus:{},opt:{hol:true,sound:true,awake:true,work:25,rest:5,theme:'horizon'},tm:{mode:'timer',dur:25*60,left:25*60,run:false,end:0,phase:'work',round:1,label:'',tid:''}});
+const DEF=()=>({todos:[],events:[],routine:[],rdone:{},counts:[],memo:'',focus:{},opt:{hol:true,sound:true,awake:true,work:25,rest:5,theme:'flip',v:2},tm:{mode:'timer',dur:25*60,left:25*60,run:false,end:0,phase:'work',round:1,label:'',tid:''}});
 function norm(j){const d=DEF(),o=j&&typeof j==='object'?j:{},L=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[];const D=s=>/^\d{4}-\d\d-\d\d$/.test(s),T=s=>/^\d\d:\d\d$/.test(s)?s:'';
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
- return {todos:L(o.todos).map(t=>({id:t.id,t:String(t.t||''),due:D(t.due)?t.due:'',star:!!t.star,done:D(t.done)?t.done:'',note:String(t.note||''),min:+t.min||0,at:+t.at||0})),
+ return {todos:L(o.todos).map(t=>({id:t.id,t:String(t.t||''),due:D(t.due)?t.due:'',star:!!t.star,done:D(t.done)?t.done:'',note:String(t.note||''),min:+t.min||0,at:+t.at||0,rid:typeof t.rid==='string'?t.rid:''})),
   events:L(o.events).filter(e=>D(e.date)).map(e=>({id:e.id,t:String(e.t||''),date:e.date,s:T(e.s),e:T(e.e),rep:!!e.rep,until:D(e.until)?e.until:'',skip:Array.isArray(e.skip)?e.skip.filter(D):[]})),
-  routine:L(o.routine).map(r=>({id:r.id,t:String(r.t||'')})),rdone:obj(o.rdone),counts:L(o.counts).filter(c=>D(c.date)).map(c=>({id:c.id,t:String(c.t||''),date:c.date})),
-  memo:String(o.memo||''),focus:obj(o.focus),opt:{...d.opt,...obj(o.opt)},tm:{...d.tm,...obj(o.tm)}}}
+  routine:L(o.routine).map(r=>({id:r.id,t:String(r.t||''),days:Array.isArray(r.days)?r.days.filter(n=>n>=0&&n<=6):[0,1,2,3,4,5,6],hol:!!r.hol,last:D(r.last)?r.last:''})),rdone:obj(o.rdone),counts:L(o.counts).filter(c=>D(c.date)).map(c=>({id:c.id,t:String(c.t||''),date:c.date})),
+  memo:String(o.memo||''),focus:obj(o.focus),opt:{...d.opt,...obj(o.opt),v:2,...(obj(o.opt).theme==='horizon'&&!obj(o.opt).v?{theme:'flip'}:{})},tm:{...d.tm,...obj(o.tm)}}}
 let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=DEF()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした。端末の空きを確かめてください');return false}}
 const V={week:0,td:'today',when:'today'};
@@ -352,7 +445,7 @@ const evEnd=e=>e.e||(e.s?pad2(Math.min(23,+e.s.slice(0,2)+1))+(e.s<'23'?e.s.slic
 const kn=n=>(n>=20?'二三'[Math.floor(n/10)-2]:'')+(n>=10?'十':'')+' 一二三四五六七八九'[n%10].trim();
 function drawClock(){const d=new Date(),k=ymd(d);
  put('dt',`${S.opt.theme==='sumi'?`${kn(d.getMonth()+1)}月${kn(d.getDate())}日`:`${d.getMonth()+1}月${d.getDate()}日`} ${WD[d.getDay()]}曜日<small>${esc([hol(k),...evOn(k).filter(e=>!e.s).map(e=>e.t)].filter(Boolean).join('・'))}</small>`);
- put('hm',dg(d.getHours()+':'+pad2(d.getMinutes())));$('#ss').textContent=pad2(d.getSeconds())}
+ setDg($('#hm'),d.getHours()+':'+pad2(d.getMinutes()));$('#ss').textContent=pad2(d.getSeconds())}
 const big=m=>durT(m).replace(/\d+/g,'$&<small>').replace(/時間|分/g,'$&</small>');
 function drawNext(){const k=today(),n=hm(),L=evOn(k).filter(e=>e.s),c=L.find(e=>e.s<=n&&n<evEnd(e)),x=L.find(e=>e.s>n);
  const row=(a,m,t,name)=>`<div class="k">${a}</div>${m===null?'':`<div class="c n">${big(m)}</div>`}<div class="v">${t?`<span class="n">${t}</span>`:''}${esc(name)}</div>`;let h;
@@ -362,7 +455,9 @@ function drawNext(){const k=today(),n=hm(),L=evOn(k).filter(e=>e.s),c=L.find(e=>
  put('next',h);drawDay(k,n,L)}
 /* 光の色：[時, 明るい色, 深い色]。間の時刻はなめらかにつなぐ */
 const LIGHT=[[0,[178,199,255],[44,74,160]],[4.5,[190,200,255],[60,74,160]],[6,[255,190,160],[176,82,84]],[7.5,[255,222,170],[196,122,58]],[10,[226,241,255],[84,142,200]],[14,[236,244,255],[92,146,196]],[16,[255,232,196],[184,132,72]],[17.7,[255,184,120],[204,86,40]],[19,[255,158,140],[150,56,84]],[21,[186,200,255],[56,78,164]],[24,[178,199,255],[44,74,160]]];
-function drawDay(k,n,L){const H=mins(n)/60,a=Math.floor(Math.min(7,H,...L.map(e=>mins(e.s)/60))),b=Math.ceil(Math.max(20,H+.01,...L.map(e=>mins(evEnd(e))/60)));
+// 星の軌跡は毎回同じ並び。1時間に15度まわる
+(()=>{let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647,P=(a,r)=>(540+r*Math.cos(a)).toFixed(1)+' '+(168+r*Math.sin(a)).toFixed(1);let h='';for(let i=0;i<150;i++){const r=6+i*4.6+R()*3,n=1+Math.floor(R()*2.4);for(let j=0;j<n;j++){const a=R()*6.283,l=.35+R()*.75;h+=`<path d="M${P(a,r)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${P(a+l,r)}" stroke-width="${(.5+R()*R()*1.5).toFixed(2)}" opacity="${(.14+R()*R()*.66).toFixed(2)}"/>`}}$('#trail').innerHTML=h+'<circle cx="540" cy="168" r="2" fill="#fff"/>'})();
+function drawDay(k,n,L){$('#trail').setAttribute('transform',`rotate(${mins(n)/4} 540 168)`);const H=mins(n)/60,a=Math.floor(Math.min(7,H,...L.map(e=>mins(e.s)/60))),b=Math.ceil(Math.max(20,H+.01,...L.map(e=>mins(evEnd(e))/60)));
  const X=h=>2+(h-a)/(b-a)*96,x=X(H).toFixed(2),i=Math.max(1,LIGHT.findIndex(l=>l[0]>H)),p=LIGHT[i-1],q=LIGHT[i],f=(H-p[0])/(q[0]-p[0]),mix=j=>p[j].map((v,m)=>Math.round(v+(q[j][m]-v)*f)).join(' ');
  const R=document.documentElement.style;R.setProperty('--g1',mix(1));R.setProperty('--g2',mix(2));$('#clock').style.setProperty('--x',x+'%');
  let h='';const st=innerWidth<700?3:2;for(let t=Math.ceil(a/st)*st;t<=b;t+=st)h+=`<span class="hr n" style="left:${X(t)}%">${t}</span>`;
@@ -398,7 +493,7 @@ function drawTodo(){const k=today(),un=S.todos.filter(t=>!t.done),A=un.filter(t=
  $('#tdBar').style.width=(A.length+dt.length?dt.length/(A.length+dt.length)*100:0)+'%';
  put('when',[['today','今日'],['tom','明日'],['mon','来週'],['','日付なし']].map(([v,t])=>`<button data-a="when" data-v="${v}" aria-pressed="${V.when===v}">${t}</button>`).join(''));
  const L=(V.td==='today'?A:V.td==='all'?un:dn).slice().sort(V.td==='done'?(a,b)=>a.done<b.done?1:-1:order);
- const lab=t=>{const a=[];if(t.done)a.push(jp(t.done)+'に完了');else if(t.due){const n=diffD(k,t.due);a.push(n<0?`<span class="late">${-n}日過ぎ</span>`:n===0?'今日':n===1?'明日':jp(t.due))}if(t.min)a.push('集中 '+durT(t.min));if(t.note)a.push('メモあり');return a.join('・')};
+ const lab=t=>{const a=[];if(t.done)a.push(jp(t.done)+'に完了');else if(t.due){const n=diffD(k,t.due);a.push(n<0?`<span class="late">${-n}日過ぎ</span>`:n===0?'今日':n===1?'明日':jp(t.due))}if(t.rid)a.push('日課');if(t.min)a.push('集中 '+durT(t.min));if(t.note)a.push('メモあり');return a.join('・')};
  const E={today:dt.length?'今日の分はすべて終わりました。':'今日やることを上のらんに書くと、ここに並びます。☆をつけた物は、日付に関係なくいちばん上に出ます。',all:'やることはありません。',done:'終わらせた物がここに残ります。'};
  put('tds',L.length?L.map(t=>`<div class="td ${t.star?'star':''} ${t.done?'done':''} ${S.tm.tid===t.id?'act':''}"><button class="ck" data-a="chk" data-v="${esc(t.id)}" aria-label="${t.done?'未完了にもどす':'完了にする'}"><i></i></button><button class="m" data-a="tdEdit" data-v="${esc(t.id)}"><b>${esc(t.t)}</b><small>${lab(t)}</small></button>${t.done?'':`<button class="ib pl" data-a="play" data-v="${esc(t.id)}" aria-label="これに集中する"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg></button><button class="ib st" data-a="star" data-v="${esc(t.id)}" aria-label="最優先" aria-pressed="${t.star}"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5.2 5.6.7-4.1 3.9 1 5.7-5-2.8-5 2.8 1-5.7L3.9 9.9l5.6-.7z"/></svg></button>`}</div>`).join(''):`<p class="emp">${E[V.td]}</p>`)}
 const whenD=v=>{const k=today();return v==='today'?k:v==='tom'?addD(k,1):v==='mon'?addD(k,8-(parseD(k).getDay()||7)):''};
@@ -406,10 +501,28 @@ function addTodo(t,due){S.todos.push({id:uid(),t,due,star:false,done:'',note:'',
 function tdSheet(t){sheet('Todoを直す',inp('t','やること',t.t,'maxlength="120"')+inp('due','締切（空でもよい）',t.due,'type="date"')+`<label class="f">メモ<textarea name="note" rows="4">${esc(t.note)}</textarea></label>`,
  [['消す','r',()=>{S.todos=S.todos.filter(x=>x!==t);if(S.tm.tid===t.id)S.tm.tid=S.tm.label='';save();draw();toast('Todoを消しました','もどす',()=>{S.todos.push(t);save();draw()})}],['|'],['やめる',''],['保存','m',v=>{if(!v.t)return 'やることを書いてください';Object.assign(t,v);if(S.tm.tid===t.id)S.tm.label=t.t;save();draw()}]])}
 
-/* 毎日の確認・あと何日 */
-function drawLow(){const k=today(),R=S.rdone[k]||[],n=S.routine.filter(r=>R.includes(r.id)).length;
- put('rtT','毎日の確認'+(S.routine.length?`<small class="n">${n}/${S.routine.length}</small>`:''));
- put('rts',S.routine.length?S.routine.map(r=>`<button class="rt ${R.includes(r.id)?'done':''}" data-a="rt" data-v="${esc(r.id)}" aria-pressed="${R.includes(r.id)}"><i class="ck" style="font-style:normal"><i></i></i><span>${esc(r.t)}</span></button>`).join(''):'<p class="emp">メールを見る、机を片づけるなど。チェックは毎朝もとにもどります。</p>');
+/* 日課：決めた曜日になったら、その日のTodoに1回だけ入れる。
+   前の回が残っていたら、新しい分と入れかえる（たまっていかないように） */
+const WO=[1,2,3,4,5,6,0],rtOn=(r,k)=>r.days.includes(parseD(k).getDay())&&!(r.hol&&holidays(+k.slice(0,4))[k]);
+const dayT=r=>{const s=WO.filter(d=>r.days.includes(d)).map(d=>WD[d]).join('');return (s==='月火水木金土日'?'毎日':s==='月火水木金'?'平日':s==='土日'?'土日':'毎週 '+[...s].join('・'))+(r.hol?'（祝日は休み）':'')};
+function dropT(f){S.todos=S.todos.filter(t=>{if(!f(t))return true;if(S.tm.tid===t.id)S.tm.tid=S.tm.label='';return false})}
+function genRoutine(){const k=today();let ch=false;S.routine.forEach((r,i)=>{if(r.last===k||!rtOn(r,k))return;
+  dropT(t=>t.rid===r.id&&!t.done&&t.due<k);
+  if(!S.todos.some(t=>t.rid===r.id&&t.due===k)){addTodo(r.t,k);Object.assign(S.todos.at(-1),{rid:r.id,done:(S.rdone[k]||[]).includes(r.id)?k:'',at:Date.now()+i/100})}
+  r.last=k;ch=true});
+ if(ch){const old=addD(k,-60);dropT(t=>t.rid&&t.done&&t.done<old);S.rdone={};save()}}
+function rtList(){sheet('日課',(S.routine.length?S.routine.map(r=>`<button class="li" data-a="rtEd" data-v="${esc(r.id)}"><span>${esc(r.t)}<small style="display:block;color:var(--sub);font-size:13px">${dayT(r)}</small></span></button>`).join(''):'<p class="note">日課はまだありません。</p>')+'<p class="note">決めた曜日になると、その日のTodoに自動で入ります。終わらなかった日課は、次の回が来たときに新しい分と入れかわります。</p>',
+ [['閉じる',''],['|'],['日課を足す','m',()=>{rtSheet(null);return false}]])}
+function rtSheet(r){const o=r||{t:'',days:[1,2,3,4,5],hol:true};const back=()=>{save();draw();rtList();return false};const B=[['もどる','',()=>{rtList();return false}],['|'],[r?'保存':'足す','m',v=>{if(!v.t)return '日課の名前を書いてください';const days=WO.filter(d=>v['d'+d]);if(!days.length)return '曜日を1つは選んでください';const k=today();
+  if(r){Object.assign(r,{t:v.t,days,hol:v.hol});S.todos.forEach(t=>{if(t.rid===r.id&&!t.done){t.t=v.t;if(S.tm.tid===t.id)S.tm.label=v.t}});if(!rtOn(r,k)){dropT(t=>t.rid===r.id&&!t.done&&t.due===k);r.last=''}}
+  else S.routine.push({id:uid(),t:v.t,days,hol:v.hol,last:''});return back()}]];
+ if(r)B.splice(1,0,['消す','r',()=>{S.routine=S.routine.filter(x=>x!==r);dropT(t=>t.rid===r.id&&!t.done);return back()}]);
+ sheet(r?'日課を直す':'日課を足す',inp('t','日課',o.t,'maxlength="80"')+`<div class="wdh"><span>曜日</span><button class="bt" data-a="wdset" data-v="1234560">毎日</button><button class="bt" data-a="wdset" data-v="12345">平日</button></div><div class="wds">${WO.map(d=>`<label><input type="checkbox" name="d${d}" ${o.days.includes(d)?'checked':''}><span>${WD[d]}</span></label>`).join('')}</div><label class="c"><input type="checkbox" name="hol" ${o.hol?'checked':''}>日本の祝日は休みにする</label>`,B);if(!r)$('#dlg [name=t]').focus()}
+
+/* 日課・あと何日 */
+function drawLow(){const k=today(),R=S.routine.map(r=>S.todos.find(t=>t.rid===r.id&&t.due===k)).filter(Boolean),n=R.filter(t=>t.done).length;
+ put('rtT','日課'+(R.length?`<small class="n">${n}/${R.length}</small>`:''));
+ put('rts',R.length?R.map(t=>`<button class="rt ${t.done?'done':''}" data-a="chk" data-v="${esc(t.id)}" aria-pressed="${!!t.done}"><i class="ck" style="font-style:normal"><i></i></i><span>${esc(t.t)}</span></button>`).join(''):`<p class="emp">${S.routine.length?'今日の日課はありません。':'「設定」で日課と曜日を決めると、その日のTodoに自動で入ります。'}</p>`);
  const C=S.counts.slice().sort((a,b)=>a.date<b.date?-1:1),f=C.filter(c=>c.date>=k),p=C.filter(c=>c.date<k).reverse();
  put('cds',C.length?[...f,...p].map(c=>{const d=diffD(k,c.date);return `<button class="cd" data-a="cd" data-v="${esc(c.id)}"><span>${esc(c.t)}</span>${d===0?'<b class="n hot">今日</b>':d<0?'<small>終わりました</small>':`<small>あと</small><b class="n ${d<=3?'hot':''}">${d}</b><small>日</small>`}</button>`}).join(''):'<p class="emp">締切や行事を入れると、残りの日数が出ます。</p>')}
 function cdSheet(c){const B=[['やめる',''],['|'],[c?'保存':'足す','m',v=>{if(!v.t)return '名前を書いてください';if(!v.date)return '日にちを入れてください';if(c)Object.assign(c,v);else S.counts.push({id:uid(),...v});save();draw()}]];
@@ -431,7 +544,7 @@ function finish(){const t=T(),at=new Date(t.end);if(t.mode==='pomo'){if(t.phase=
 function drawTimer(){const t=T(),sw=t.mode==='watch';let s=tmLeft();if(t.run&&!sw&&s<=0){finish();return}
  if(sw)s=t.run?(Date.now()-t.end)/1000:t.left;
  const c=sw?Math.floor(s):Math.ceil(s),h=Math.floor(c/3600),x=(h?h+':':'')+pad2(Math.floor(c/60)%60)+':'+pad2(c%60),N=$('#tmNum');
- if(N.textContent!==x){N.innerHTML=dg(x);N.className='dig'+(h?' l':'')}
+ setDg(N,x);N.className='dig'+(h?' l':'');
  const f=sw?(s%60)/60:t.dur?Math.max(0,Math.min(1,s/t.dur)):0;drawDial(f,sw,sw?60:t.dur);const B=$('#timer').classList;B.toggle('run',t.run);B.toggle('soon',!sw&&s>0&&s<=Math.min(60,t.dur*.2)&&(t.run||s<t.dur));
  put('tmTabs',[['timer','タイマー'],['pomo','集中と休憩'],['watch','計測']].map(([v,l])=>`<button class="tab" data-a="tmMode" data-v="${v}" aria-pressed="${t.mode===v}">${l}</button>`).join(''));
  put('tmTop',esc(t.mode==='pomo'?(t.phase==='work'?`集中 ${t.round}回目`:'休憩'):''));put('tmSub',esc(t.label));
@@ -440,10 +553,13 @@ function drawTimer(){const t=T(),sw=t.mode==='watch';let s=tmLeft();if(t.run&&!s
  $('#tmGo').textContent=ring?'止める':t.run?'一時停止':sw?(t.left?'再開':'スタート'):t.left<t.dur&&t.left>0?'再開':'スタート'}
 // 円：残りの面は12時までを残して、時計回りに減っていく。計測は1分で1周ふえる
 const PT=(a,R)=>{const q=(a-90)*Math.PI/180;return (100+R*Math.cos(q)).toFixed(2)+' '+(100+R*Math.sin(q)).toFixed(2)};
+$('#dgrid').innerHTML=Array.from({length:60},(_,i)=>[77,67.5,58.5].map((R,j)=>`<circle cx="100" cy="${100-R}" r="${3.3-j*.45}" transform="rotate(${i*6+3} 100 100)"/>`).join('')).join('');const DG=$$('#dgrid circle'),AR=$$('#arcs path');
+const ARC=(a,b,R)=>b-a<=0?'':b-a>=359.99?`M100 ${100-R}A${R} ${R} 0 1 1 99.99 ${100-R}`:`M${PT(a,R)}A${R} ${R} 0 ${b-a>180?1:0} 1 ${PT(b,R)}`;
 $('#segs').innerHTML=Array.from({length:60},(_,i)=>`<line x1="100" y1="22" x2="100" y2="50" transform="rotate(${i*6+3} 100 100)"/>`).join('');const SG=$$('#segs line');
 function drawDial(f,sw,dur){const a=sw?0:(1-f)*360,b=sw?f*360:360,w=b-a;
  $('#pie').setAttribute('d',w<=0?'':w>=359.99?'M100 22A78 78 0 1 1 99.99 22Z':`M100 100L${PT(a,78)}A78 78 0 ${w>180?1:0} 1 ${PT(b,78)}Z`);
- $('#hand').setAttribute('transform',`rotate(${sw?b:a} 100 100)`);SG.forEach((l,i)=>{const m=i*6+3;l.classList.toggle('on',m>=a-2.9&&m<b)});$('#pct').textContent=sw?Math.floor(f*60):Math.round(f*100)+'%';
+ $('#hand').setAttribute('transform',`rotate(${sw?b:a} 100 100)`);SG.forEach((l,i)=>{const m=i*6+3;l.classList.toggle('on',m>=a-2.9&&m<b)});AR.forEach((p,i)=>p.setAttribute('d',ARC(a,b,78-i*13)));$('#donut').setAttribute('d',ARC(a,b,63));$('#dot').setAttribute('transform',`rotate(${sw?b:a} 100 100)`);DG.forEach((c,i)=>{const m=Math.floor(i/3)*6+3;c.classList.toggle('on',m>=a-2.9&&m<b)});
+ $('#pct').textContent=sw?Math.floor(f*60):Math.round(f*100)+'%';
  const sec=sw||dur<120,D=sec?dur:dur/60,st=[1,2,5,10,15,20,30,60,120].find(v=>D/v<=6)||120;let h='';
  for(let i=0;i<60;i++)h+=`<line x1="100" y1="${i%5?17:15}" x2="100" y2="20" transform="rotate(${i*6} 100 100)"/>`;
  for(let m=st;m<D-st*.3;m+=st){const g=sw?m/D*360:(D-m)/D*360,[x,y]=PT(g,93).split(' ');h+=`<text x="${x}" y="${y}">${m}</text>`}
@@ -457,11 +573,12 @@ function customSheet(){const t=T();if(t.mode==='watch'||t.run)return;if(t.mode==
 let WL=null;async function wake(){if(!S.opt.awake||!navigator.wakeLock||document.hidden||WL)return;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(e){}}
 
 /* デザイン */
-const TH=[['horizon','地平線','時刻で動く光。書体は宇宙開発で使われた Futura'],['wood','木目','くるみの板と真鍮。書体は細身で上品な Didot'],['sumi','墨と朱','黒い和紙に明朝体。朱の日が今日の上を渡る'],['gauge','計器','黒い計器盤に琥珀の灯。書体は工業規格の DIN'],['type','活字','黒と白だけ。極太の Helvetica']];
-function setTheme(v){if(!TH.some(x=>x[0]===v))v='horizon';S.opt.theme=v;document.body.dataset.theme=v;
+const TH=[['flip','パタパタ','駅や空港の反転フラップ時計。数字がめくれる'],['line','白線','極細の線と数字だけ。いちばん静か'],['invert','反転','時計は白い面。タイマーは動く間だけ白くなる'],['dots','ドット','数字も残り時間も、点の集まりで描く'],['draft','製図','方眼と寸法線。ふちどりの数字と斜線のぬり'],['stars','星の軌跡','北の空を回る星。時刻に合わせて少しずつ回る'],['marble','黒大理石','白い筋の走る黒い石に、彫刻のような Bodoni'],['type','活字','極太の Helvetica。遠くからいちばん読める'],
+ ['horizon','地平線','時刻で動く光。書体は宇宙開発で使われた Futura'],['wood','木目','くるみの板と真鍮。書体は細身で上品な Didot'],['sumi','墨と朱','黒い和紙に明朝体。朱の日が今日の上を渡る'],['gauge','計器','黒い計器盤に琥珀の灯。書体は工業規格の DIN']];
+function setTheme(v){if(!TH.some(x=>x[0]===v))v='flip';S.opt.theme=v;const B=document.body,I=TH.findIndex(x=>x[0]===v);B.dataset.theme=v;B.toggleAttribute('data-mono',I<8);B.toggleAttribute('data-r',I<7);$('#hm').dataset.x=$('#tmNum').dataset.x='';
  // いちばん広い数字の幅をはかって、全部の数字をその幅にそろえる
  const p=document.createElement('span');p.style.cssText='position:absolute;visibility:hidden;font:var(--dispw,400) 100px var(--disp)';document.body.append(p);let w=0;for(const c of '0123456789'){p.textContent=c;w=Math.max(w,p.getBoundingClientRect().width)}p.remove();document.body.style.setProperty('--dw',(w/100+.008).toFixed(3)+'em')}
-function themeSheet(){sheet('デザイン',`<div class="ths">${TH.map(([v,n,d])=>`<button class="th" data-theme="${v}" data-a="pick" data-v="${v}" aria-pressed="${S.opt.theme===v}"><span class="v">10:24</span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,[['|'],['閉じる','m']]);$('#dlg').classList.add('wide')}
+function themeSheet(){sheet('デザイン',`<div class="ths">${TH.map(([v,n,d],i)=>`${i===0?'<h4>黒と白だけ</h4>':i===8?'<h4>色や素材のあるもの</h4>':''}<button class="th" data-theme="${v}" data-a="pick" data-v="${v}" aria-pressed="${S.opt.theme===v}"><span class="v"><span class="g">${v==="dots"?dg("10:24",true):"10:24"}</span></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>`,[['|'],['閉じる','m']]);$('#dlg').classList.add('wide')}
 
 /* 設定 */
 function setSheet(){const c=(n,l)=>`<label class="c"><input type="checkbox" name="${n}" ${S.opt[n]?'checked':''}>${l}</label>`;
@@ -484,8 +601,7 @@ const ACT={
  star:v=>{const t=find(S.todos,v);t.star=!t.star;save();draw()},
  chk:v=>{const t=find(S.todos,v),o=t.done;t.done=o?'':today();if(!o&&T().tid===v&&!T().run)T().tid=T().label='';save();draw();if(!o)toast('終わりました','もどす',()=>{t.done='';save();draw()})},
  play:v=>{const t=find(S.todos,v),m=T();stopRing();if(m.mode==='watch'){m.mode='timer';setDur(25*60)}m.tid=v;m.label=t.t;if(!m.run)tmStart();save();draw()},
- rt:v=>{const k=today(),R=S.rdone[k]||[];S.rdone={[k]:R.includes(v)?R.filter(x=>x!==v):[...R,v]};save();drawLow()},
- rtEdit:()=>sheet('毎日の確認',`<label class="f">1行に1つずつ書きます<textarea name="t" rows="8">${esc(S.routine.map(r=>r.t).join('\n'))}</textarea></label>`,[['やめる',''],['|'],['保存','m',v=>{const old=S.routine.slice();S.routine=v.t.split('\n').map(s=>s.trim()).filter(Boolean).map(t=>{const i=old.findIndex(r=>r.t===t);return i<0?{id:uid(),t}:old.splice(i,1)[0]});save();draw()}]]),
+ rtEdit:rtList,rtEd:v=>{const r=find(S.routine,v);r&&rtSheet(r)},wdset:v=>WO.forEach(d=>{$(`#dlg [name=d${d}]`).checked=v.includes(d)}),
  cdNew:()=>cdSheet(null),cd:v=>cdSheet(find(S.counts,v)),
  memoTodo:()=>{const L=S.memo.split('\n').map(s=>s.replace(/^[\s・\-*•]+/,'').trim()).filter(Boolean);if(!L.length){toast('メモに何か書いてから押してください');return}sheet('メモをTodoに入れる',L.map((l,i)=>`<label class="c"><input type="checkbox" name="l${i}">${esc(l)}</label>`).join('')+'<p class="note">選んだ行を、日付なしのTodoに足します。メモはそのまま残ります。</p>',[['やめる',''],['|'],['足す','m',v=>{const P=L.filter((_,i)=>v['l'+i]);if(!P.length)return '入れる行を選んでください';P.forEach(l=>addTodo(l,''));V.td='all';save();draw();toast(P.length+'件足しました')}]])},
  tmMode:v=>{const t=T();if(t.mode===v)return;stopRing();const a=t.label,b=t.tid;t.mode=v;if(v==='timer')t.dur=25*60;tmReset();if(v!=='watch'){t.label=a;t.tid=b}save();draw()},
@@ -500,10 +616,10 @@ addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{draw();wake()}});
 let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(draw,150)});
 
-function draw(){drawClock();drawNext();drawWeek();drawTodo();drawLow();drawTimer()}
+function draw(){genRoutine();drawClock();drawNext();drawWeek();drawTodo();drawLow();drawTimer()}
 setTheme(S.opt.theme);draw();wake();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open&&$('#timer').classList.contains('full'))ACT.full()});
-let last=hm();setInterval(()=>{drawClock();drawTimer();const n=hm();if(n!==last){last=n;draw()}},250);
+const nowKey=()=>today()+hm();let last=nowKey();setInterval(()=>{drawClock();drawTimer();const n=nowKey();if(n!==last){last=n;draw()}},250);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
