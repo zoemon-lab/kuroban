@@ -460,6 +460,86 @@ body:has(#timer.full){overflow:hidden}
  #timer.full .fastpres{grid-template-columns:repeat(4,minmax(0,1fr))}
  #timer.full .fastpres .rate{grid-column:1/-1}
 }
+
+/* iPhone、縦横切替・拡大表示：数字の実寸と見えている画面を使用する。 */
+#timer{min-width:0;min-height:0}
+#timer .h{gap:4px;min-width:0;flex-shrink:0}
+#timer .h #tmTabs{margin:0;min-width:0}
+#timer .h #fullB{margin:0;flex:0 0 44px;height:44px}
+#timer .tab{min-height:40px}
+#timer .tb{min-width:0}
+#timer .sd{min-width:0}
+#timer #tmNum{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:100%;padding:.04em 0;min-height:1.46em;line-height:1.13;overflow:visible;font-size:min(var(--tm-font,calc(43px*var(--ts,1))),var(--tm-fit,43px))}
+#timer .lb{flex:none;min-height:0;overflow:visible}
+#timer #tmSub{-webkit-line-clamp:unset;display:block;overflow-wrap:anywhere}
+#timer .pre{min-width:0;line-height:1.15}
+#timer .fastpres{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#timer .fastpres .rate{grid-column:auto;font-size:13px;white-space:normal;line-height:1.12}
+#timer .fastpres small{display:block;margin:0;font-size:11px}
+#timer .pinfo{height:auto;min-height:40px;white-space:normal;flex-wrap:wrap;gap:4px 8px}
+#timer:not(.full){overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#timer:not(.full) .tb{flex:1 0 auto;min-height:214px;height:auto;grid-template-rows:minmax(164px,1fr) auto}
+#timer:not(.full) .dial{min-height:130px}
+#timer:not(.full) .sd{gap:5px;min-height:max-content}
+#timer:not(.full) .go,#timer:not(.full) .re{min-height:40px}
+#timer:not(.full) .pre{min-height:40px}
+#timer.full{inset:auto;top:var(--tm-vtop,0px);left:var(--tm-vleft,0px);width:var(--tm-vw,100%);height:100%;height:var(--tm-vh,100dvh);max-width:none;max-height:none;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin}
+html.timer-open,body.timer-open{overflow:hidden}
+#timer.full .h{flex:none;background:inherit;position:sticky;top:0;z-index:2;min-height:44px;gap:6px}
+#timer.full .tb{flex:1 0 auto;min-height:0;height:auto;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(120px,1fr) auto;grid-template-areas:"dial sd" "pre pre";gap:12px clamp(10px,3vw,30px);margin:10px 0 0}
+#timer.full .dial{min-height:120px}
+#timer.full .sd{display:flex;flex-direction:column;align-self:center;align-items:stretch;gap:8px;min-height:max-content;width:100%}
+#timer.full #tmNum{justify-content:center;min-height:1.46em;font-size:min(var(--tm-font,170px),var(--tm-fit,120px),var(--tm-height-fit,160px))}
+#timer.full .lb{text-align:center;font-size:clamp(14px,2.2dvh,22px);overflow:visible}
+#timer.full .go,#timer.full .re{height:48px;min-height:44px}
+#timer.full .pre{min-height:44px;height:48px}
+#timer.full .fastpres{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#timer.full .fastpres .rate{grid-column:auto;font-size:clamp(13px,2.1vw,20px)}
+#timer.full[data-layout=stack] .tb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(100px,1fr) auto auto;grid-template-areas:"dial" "sd" "pre";gap:10px}
+#timer.full[data-layout=stack] .dial{min-height:100px}
+#timer.full[data-layout=stack] .sd,#timer.full[data-short] .sd{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"num num" "lbl lbl" "go reset";gap:6px}
+#timer.full #tmNum{grid-area:num}
+#timer.full .lb{grid-area:lbl}
+#timer.full #tmGo{grid-area:go}
+#timer.full .re{grid-area:reset}
+#timer.full[data-short] .tb{gap:8px;margin-top:8px}
+#timer.full[data-short] .lb{font-size:14px}
+#timer.full[data-short] .go,#timer.full[data-short] .re{height:44px;font-size:15px}
+#timer.full[data-short] .pre{height:44px;font-size:16px}
+#timer.full[data-tiny] .fastpres,#timer.full[data-tiny] .pres:not(.fastpres){grid-template-columns:repeat(3,minmax(0,1fr))}
+#timer.full[data-ultra] .h #tmTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+#timer.full[data-ultra] .h #tmTabs .tab{height:32px;min-height:32px;font-size:12px}
+#timer.full[data-ultra] .h #fullB{align-self:flex-start}
+@media(min-width:980px) and (orientation:landscape){.board{grid-template-rows:minmax(320px,1.16fr) minmax(200px,1fr) minmax(150px,.72fr);min-height:710px}}
+@media(min-width:700px) and (orientation:portrait),(min-width:700px) and (max-width:979px){.board{min-height:1010px;grid-template-rows:minmax(270px,1.05fr) minmax(320px,1.25fr) minmax(200px,.85fr) minmax(150px,.7fr)}}
+@media(max-width:699px){
+ .board{grid-template-rows:auto;grid-auto-rows:auto;max-width:100%;overflow-x:clip}
+ #clock{min-height:300px}
+ #clock .mid{gap:8px;justify-content:center;padding-bottom:14px}
+ #clock .time{font-size:calc(23vw*var(--ts,1));max-width:100%}
+ #clock .time i{font-size:14px;margin-left:4px}
+ #timer:not(.full){padding:12px}
+ #timer:not(.full) .tb{flex:0 0 auto;height:auto;min-height:0;grid-template-columns:minmax(0,1fr) minmax(112px,.86fr);grid-template-rows:minmax(180px,auto) auto;gap:10px;margin:8px 0 0}
+ #timer:not(.full) .sd{justify-content:center}
+ #timer:not(.full) .go,#timer:not(.full) .re{height:44px;min-height:44px}
+ #timer:not(.full) .pre{height:44px;min-height:44px;font-size:16px}
+ #timer:not(.full) .pres:not(.fastpres){gap:4px}
+ #timer:not(.full) .pres:not(.fastpres) small{display:block;margin:0}
+ #timer:not(.full) #tmNum{justify-content:center}
+}
+@media(max-width:359px){
+ #timer:not(.full) .tb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,auto) auto auto;grid-template-areas:"dial" "sd" "pre"}
+ #timer:not(.full) .dial{min-height:140px;max-height:180px}
+ #timer:not(.full) .sd{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"num num" "lbl lbl" "go reset";gap:6px}
+ #timer:not(.full) #tmNum{grid-area:num}
+ #timer:not(.full) .lb{grid-area:lbl;text-align:center}
+ #timer:not(.full) #tmGo{grid-area:go}
+ #timer:not(.full) .re{grid-area:reset}
+ #timer:not(.full) .pres{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #timer:not(.full) .fastpres .rate{grid-column:auto}
+ #timer:not(.full) #tmTabs .tab{font-size:11px;padding:0 1px}
+}
+
 </style>
 </head>
 <body data-theme="flip" data-mono data-r>
@@ -676,17 +756,26 @@ function logFocus(sec,at){const m=Math.round(sec/60);if(m<1)return;const k=ymd(a
 function finish(){const t=T(),at=new Date(t.end);if(t.mode==='pomo'){if(t.phase==='work'){logFocus(t.dur,at);t.phase='rest';setDur(S.opt.rest*60);toast('集中おつかれさまでした。休憩にしましょう')}else{t.phase='work';t.round++;setDur(S.opt.work*60);toast('休憩おわり。次の集中へ')}}
  else{if(t.mode!=='fast')logFocus(t.dur,at);t.run=false;t.left=0;toast('時間になりました')}
  save();draw();Date.now()-at<60000&&startRing()}
+// 見えている高さ（Safariのアドレスバー・回転・ピンチ拡大）と数字欄の実寸を同期する。
+function fitTimerDigits(){const n=$('#tmNum'),sd=$('#timer .sd');if(!sd||!sd.clientWidth)return;const units=Number(n.style.getPropertyValue('--tm-units'))||4;const fit=Math.max(1,Math.floor((sd.clientWidth-4)/units));const v=fit+'px';if(n.style.getPropertyValue('--tm-fit')!==v)n.style.setProperty('--tm-fit',v)}
+function timerViewport(){const e=$('#timer');if(!e.classList.contains('full')){fitTimerDigits();return}const v=window.visualViewport,w=Math.max(1,Math.floor(v&&v.width||window.innerWidth)),h=Math.max(1,Math.floor(v&&v.height||window.innerHeight));e.style.setProperty('--tm-vw',w+'px');e.style.setProperty('--tm-vh',h+'px');e.style.setProperty('--tm-vleft',Math.round(v&&v.offsetLeft||0)+'px');e.style.setProperty('--tm-vtop',Math.round(v&&v.offsetTop||0)+'px');e.style.setProperty('--tm-height-fit',Math.floor(h*.20)+'px');e.dataset.layout=w<=480||h>=w?'stack':'wide';e.toggleAttribute('data-short',h<=600);e.toggleAttribute('data-tiny',w<=380);e.toggleAttribute('data-ultra',w<=280);fitTimerDigits()}
+let timerFitFrame=0;
+function scheduleTimerFit(){if(timerFitFrame)return;timerFitFrame=requestAnimationFrame(()=>{timerFitFrame=0;timerViewport()})}
+if(typeof ResizeObserver==='function'){new ResizeObserver(()=>fitTimerDigits()).observe($('#timer .sd'))}
+addEventListener('resize',scheduleTimerFit,{passive:true});
+addEventListener('orientationchange',scheduleTimerFit,{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener('resize',scheduleTimerFit,{passive:true});window.visualViewport.addEventListener('scroll',scheduleTimerFit,{passive:true})}
 function drawTimer(){const t=T(),sw=t.mode==='watch';let s=tmLeft();if(t.run&&!sw&&s<=0){finish();return}
  if(sw)s=t.run?(Date.now()-t.end)/1000:t.left;
  const c=sw?Math.floor(s):Math.ceil(s),h=Math.floor(c/3600),x=(h?h+':':'')+pad2(Math.floor(c/60)%60)+':'+pad2(c%60),N=$('#tmNum');
  setDg(N,x);N.className='dig'+(h?' l':'');
  // 数字の実幅をテーマごとに計算。残り時間の桁数・拡大率が変わっても横にはみ出さない。
- const dw=parseFloat(document.body.style.getPropertyValue('--dw'))||.6,theme=S.opt.theme,nDigit=x.replace(/:/g,'').length,nColon=x.length-nDigit,units=nDigit*(theme==='flip'?dw+.185:theme==='dots'?.64:dw)+nColon*(theme==='flip'?.285:.3)+.12;N.style.setProperty('--tm-units',units.toFixed(3));
+ const dw=parseFloat(document.body.style.getPropertyValue('--dw'))||.6,theme=S.opt.theme,nDigit=x.replace(/:/g,'').length,nColon=x.length-nDigit,units=nDigit*(theme==='flip'?dw+.185:theme==='dots'?.64:dw)+nColon*(theme==='flip'?.285:.3)+.12;N.style.setProperty('--tm-units',units.toFixed(3));fitTimerDigits();
  const f=sw?(s%60)/60:t.dur?Math.max(0,Math.min(1,s/t.dur)):0;drawDial(f,sw,sw?60:t.dur);const B=$('#timer').classList;B.toggle('run',t.run);B.toggle('soon',!sw&&s>0&&s<=Math.min(60,t.dur*.2)&&(t.run||s<t.dur));
  put('tmTabs',[['timer','タイマー'],['fast','早送り'],['pomo','集中'],['watch','計測']].map(([v,l])=>`<button class="tab" data-a="tmMode" data-v="${v}" aria-pressed="${t.mode===v}" aria-label="${v==='pomo'?'集中と休憩':l}">${l}</button>`).join(''));
  put('tmTop',esc(t.mode==='fast'?`${tmRate().toFixed(2)}倍速`:t.mode==='pomo'?(t.phase==='work'?`集中 ${t.round}回目`:'休憩'):''));put('tmSub',esc(t.mode==='fast'?`実時間 ${realTime(s/tmRate())}`:t.label));
  const P=S.focus[today()]||0;
- put('tmPre',t.mode==='fast'?`<div class="pres fastpres"><button class="pre rate n" data-a="speed" aria-label="早送りの速度を設定">${tmRate().toFixed(2)}<small>倍速</small></button>${[3,5,10,15].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='timer'?`<div class="pres">${[3,5,10,15,25,50].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='pomo'?`<p class="pinfo"><span>集中<b>${S.opt.work}分</b></span><span>休憩<b>${S.opt.rest}分</b></span><span>今日の集中<b>${durT(P)}</b></span></p>`:'');
+ put('tmPre',t.mode==='fast'?`<div class="pres fastpres"><button class="pre rate n" data-a="speed" aria-label="早送りの速度を設定">${tmRate().toFixed(2)}<small>倍速</small></button>${[3,5,10,15,25].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='timer'?`<div class="pres">${[3,5,10,15,25,50].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='pomo'?`<p class="pinfo"><span>集中<b>${S.opt.work}分</b></span><span>休憩<b>${S.opt.rest}分</b></span><span>今日の集中<b>${durT(P)}</b></span></p>`:'');
  $('#tmGo').textContent=ring?'止める':t.run?'一時停止':sw?(t.left?'再開':'スタート'):t.left<t.dur&&t.left>0?'再開':'スタート'}
 // 円：残りの面は12時までを残して、時計回りに減っていく。計測は1分で1周ふえる
 const PT=(a,R)=>{const q=(a-90)*Math.PI/180;return (100+R*Math.cos(q)).toFixed(2)+' '+(100+R*Math.sin(q)).toFixed(2)};
@@ -778,7 +867,7 @@ const ACT={
  dkGo:()=>{if(!idle()){ACT.go();drawDesk();return}dkStart(canDo().t,focusMin())},
  dkPlay:v=>{const t=find(S.todos,v),m=T();if(m.tid===v&&!idle()){ACT.go();drawDesk();return}if(m.run&&m.mode!=='watch'&&m.mode!=='fast'){m.tid=v;m.label=t.t;save();draw();toast('いまのタイマーを、このタスクに切りかえました');return}dkStart(t,estOf(t))},
  set:setSheet,exp,imp,theme:themeSheet,pick:v=>{setTheme(v);save();draw();$$('.th').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
- full:()=>{const o=$('#timer').classList.toggle('full');$('#fullB').setAttribute('aria-label',o?'もとの大きさにもどす':'タイマーを大きく表示');wake()},
+ full:()=>{const e=$('#timer'),o=e.classList.toggle('full');document.body.classList.toggle('timer-open',o);document.documentElement.classList.toggle('timer-open',o);$('#fullB').setAttribute('aria-label',o?'もとの大きさにもどす':'タイマーを大きく表示');if(o){e.scrollTop=0;timerViewport()}else{e.removeAttribute('data-layout');e.removeAttribute('data-short');e.removeAttribute('data-tiny');e.removeAttribute('data-ultra');fitTimerDigits()}scheduleTimerFit();wake()},
  wk:v=>{V.week=v==='0'?0:V.week+ +v;drawWeek()},day:v=>daySheet(v),ev:(v,b)=>evSheet(v,b.dataset.k),
  evNew:()=>{const k=today();evSheet(null,V.week===0?k:addD(k,-((parseD(k).getDay()+6)%7)+V.week*7))},
  tdTab:v=>{V.td=v;drawTodo();$('#tds').scrollTop=0},when:v=>{V.when=v;drawTodo()},tdEdit:v=>{const t=find(S.todos,v);t&&tdSheet(t)},
@@ -804,7 +893,7 @@ function draw(){genRoutine();drawClock();drawNext();drawWeek();drawTodo();drawLo
 setTheme(S.opt.theme);setView(S.opt.view);draw();wake();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open&&$('#timer').classList.contains('full'))ACT.full()});
 const nowKey=()=>today()+hm();let last=nowKey();setInterval(()=>{drawClock();drawTimer();drawHero();const n=nowKey();if(n!==last){last=n;draw()}},250);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 </script>
 </body>
