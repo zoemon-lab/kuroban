@@ -394,6 +394,72 @@ body[data-view=desk] #desk{--ink:#eef2f2;--sub:#a3abab;--ice:#dcefef;--num:"Aven
 @media (max-height:760px) and (min-width:980px){body[data-view=desk] #desk{gap:8px;grid-template-rows:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.98fr) minmax(0,.76fr) 48px}.dk{padding:4px 14px 8px}.nx .n{font-size:26px}.dt{min-height:44px}.can{padding-top:4px;min-height:40px}}
 @media (max-width:979px){body[data-view=desk] #desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,2.5fr) minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.05fr) minmax(0,.9fr) 52px;grid-template-areas:"hero hero" "next task" "plan task" "trend share" "memo cnt" "dock dock"}}
 @media (max-width:699px){body[data-view=desk] #desk{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:440px 156px auto auto 180px 160px 150px auto 52px;grid-template-areas:"hero" "next" "task" "plan" "trend" "share" "memo" "cnt" "dock"}#dkB{overflow-x:auto;padding:0 6px}#dkB button{padding:0 11px;font-size:13px}#dkB .sp{display:none}#dkR{top:auto;bottom:80px}}
+
+/* 画面の縦横・拡大率に合わせ、タイマーの数字と操作部分を必ず枠内に収める。 */
+#timer .sd{container-type:inline-size}
+#timer:not(.full) .sd{justify-content:center}
+#timer .dig{max-width:100%;font-size:min(var(--tm-font,calc(43px*var(--ts,1))),calc(100cqw / var(--tm-units,4)))}
+#timer .dig.l{--tm-font:calc(31px*var(--ts,1))}
+[data-theme=flip] #timer .dig{--tm-font:38px}
+[data-theme=flip] #timer .dig.l{--tm-font:26px}
+[data-theme=draft] #timer .dig{--tm-font:33px}
+[data-theme=draft] #timer .dig.l{--tm-font:25px}
+#timer .lb{max-width:100%}
+#timer.full .lb,#timer:has(.fastpres) .lb{flex:none}
+#timer .lb #tmTop,#timer .lb #tmSub{line-height:1.35}
+#timer .pre{min-width:0}
+#timer.full{inset:0;max-width:100%;max-height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain}
+body:has(#timer.full){overflow:hidden}
+#timer.full .h{position:sticky;top:0;z-index:2;background:inherit;min-height:44px}
+#timer.full .h .ib{margin-right:0;flex:0 0 44px;height:44px}
+#timer.full #tmTabs .tab{height:40px;padding:0 3px;font-size:clamp(12px,2vw,15px)}
+#timer.full .tb{flex:1 0 0%;min-height:280px;height:auto;margin:clamp(8px,2dvh,16px) 0 0;gap:clamp(10px,2dvh,20px) clamp(12px,3vw,40px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"dial sd" "pre pre"}
+#timer.full .dial{min-height:140px}
+#timer.full .dial svg{overflow:visible}
+#timer.full .sd{gap:clamp(7px,1.3dvh,14px);justify-content:center;align-self:center;width:100%;min-height:0}
+#timer.full .dig{--tm-font:170px;text-align:center;justify-content:center;line-height:1.12;font-size:min(var(--tm-font),18dvh,calc(100cqw / var(--tm-units,4)))}
+#timer.full .dig.l{--tm-font:120px}
+[data-theme=flip] #timer.full .dig{--tm-font:150px}
+[data-theme=flip] #timer.full .dig.l{--tm-font:100px}
+[data-theme=draft] #timer.full .dig{--tm-font:120px}
+[data-theme=draft] #timer.full .dig.l{--tm-font:86px}
+#timer.full .lb{text-align:center;font-size:clamp(14px,2.2dvh,22px);overflow:visible;min-height:0}
+#timer.full .go,#timer.full .re{min-height:44px;height:clamp(44px,6.8dvh,64px)}
+#timer.full .go{font-size:clamp(16px,2.2dvh,22px)}
+#timer.full .re{font-size:clamp(14px,1.8dvh,17px)}
+#timer.full .pre{height:clamp(40px,5.6dvh,54px);font-size:clamp(16px,2.2dvh,22px)}
+#timer.full .fastpres .rate{font-size:clamp(14px,2dvh,21px)}
+#timer.full .fastpres{grid-template-columns:minmax(68px,1.6fr) repeat(4,minmax(0,1fr))}
+#timer.full .pinfo{height:auto;min-height:40px;justify-content:center;flex-wrap:wrap;gap:6px 12px;white-space:normal}
+@media (max-height:760px) and (min-width:980px){
+ .board{min-height:750px}
+ [data-theme=flip] #timer:not(.full) .dig{--tm-font:33px}
+ #timer:not(.full) .sd{gap:4px}
+}
+@media (orientation:portrait),(max-width:699px) and (min-height:550px){
+ #timer.full .tb{min-height:400px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(140px,1fr) auto auto;grid-template-areas:"dial" "sd" "pre"}
+ #timer.full .sd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"num num" "lbl lbl" "go reset";align-items:center}
+ #timer.full #tmNum{grid-area:num}
+ #timer.full .lb{grid-area:lbl}
+ #timer.full #tmGo{grid-area:go}
+ #timer.full .re{grid-area:reset}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #timer.full{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #timer.full .tb{min-height:206px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"dial sd" "pre pre";gap:8px 14px;margin-top:8px}
+ #timer.full .dial{min-height:120px}
+ #timer.full .sd{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"num num" "lbl lbl" "go reset";gap:6px}
+ #timer.full #tmNum{grid-area:num;font-size:min(var(--tm-font),20dvh,calc(100cqw / var(--tm-units,4)))}
+ #timer.full .lb{grid-area:lbl;font-size:14px}
+ #timer.full #tmGo{grid-area:go;font-size:16px;height:44px}
+ #timer.full .re{grid-area:reset;height:44px}
+ #timer.full .pre{height:40px}
+}
+@media (max-width:350px){
+ #timer.full .pres:not(.fastpres){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #timer.full .fastpres{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #timer.full .fastpres .rate{grid-column:1/-1}
+}
 </style>
 </head>
 <body data-theme="flip" data-mono data-r>
@@ -614,6 +680,8 @@ function drawTimer(){const t=T(),sw=t.mode==='watch';let s=tmLeft();if(t.run&&!s
  if(sw)s=t.run?(Date.now()-t.end)/1000:t.left;
  const c=sw?Math.floor(s):Math.ceil(s),h=Math.floor(c/3600),x=(h?h+':':'')+pad2(Math.floor(c/60)%60)+':'+pad2(c%60),N=$('#tmNum');
  setDg(N,x);N.className='dig'+(h?' l':'');
+ // 数字の実幅をテーマごとに計算。残り時間の桁数・拡大率が変わっても横にはみ出さない。
+ const dw=parseFloat(document.body.style.getPropertyValue('--dw'))||.6,theme=S.opt.theme,nDigit=x.replace(/:/g,'').length,nColon=x.length-nDigit,units=nDigit*(theme==='flip'?dw+.185:theme==='dots'?.64:dw)+nColon*(theme==='flip'?.285:.3)+.12;N.style.setProperty('--tm-units',units.toFixed(3));
  const f=sw?(s%60)/60:t.dur?Math.max(0,Math.min(1,s/t.dur)):0;drawDial(f,sw,sw?60:t.dur);const B=$('#timer').classList;B.toggle('run',t.run);B.toggle('soon',!sw&&s>0&&s<=Math.min(60,t.dur*.2)&&(t.run||s<t.dur));
  put('tmTabs',[['timer','タイマー'],['fast','早送り'],['pomo','集中'],['watch','計測']].map(([v,l])=>`<button class="tab" data-a="tmMode" data-v="${v}" aria-pressed="${t.mode===v}" aria-label="${v==='pomo'?'集中と休憩':l}">${l}</button>`).join(''));
  put('tmTop',esc(t.mode==='fast'?`${tmRate().toFixed(2)}倍速`:t.mode==='pomo'?(t.phase==='work'?`集中 ${t.round}回目`:'休憩'):''));put('tmSub',esc(t.mode==='fast'?`実時間 ${realTime(s/tmRate())}`:t.label));
