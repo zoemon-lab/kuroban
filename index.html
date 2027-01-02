@@ -72,6 +72,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .tabs{display:flex;flex:1;gap:2px;min-width:0;background:var(--well);border-radius:13px;padding:3px;margin:0 -6px}
 .tab{height:38px;flex:1;padding:0 6px;font-size:13px;color:var(--sub);border-radius:10px;white-space:nowrap}
 .tab[aria-pressed=true]{color:var(--ink);font-weight:600;background:var(--up)}
+#tmTabs .tab{min-width:0;padding:0 4px;font-size:12px}
+#tmTabs .tab[data-v=fast][aria-pressed=true]{box-shadow:inset 0 0 0 1px rgb(var(--g1)/.6)}
 
 /* タイマー：円の面が残り時間。針の所の数字が「残り何分」 */
 .tb{flex:1;min-height:0;display:grid;gap:8px 12px;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 128px;grid-template-areas:"dial sd" "pre pre";margin:8px -6px 0}
@@ -95,6 +97,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pres{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .pre{height:40px;background:var(--up);border-radius:12px;font-size:17px;color:var(--sub)}
 .pre small{font:400 11px var(--txt);margin-left:1px}
+.fastpres{grid-template-columns:minmax(78px,1.6fr) repeat(4,minmax(0,1fr))}
+.fastpres .rate{font-size:14px;font-weight:600;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2);white-space:nowrap}
+.fastpres .rate small{margin-left:2px}
+.ratebox input[type=range]{width:100%;height:46px;accent-color:var(--ink);margin:0;touch-action:pan-y}
+.ratebox .ratevalue{display:block;text-align:center;font:600 36px var(--num);font-variant-numeric:tabular-nums;margin:8px 0}
+.ratebox .endpoints{display:flex;justify-content:space-between;color:var(--sub);font-size:14px}
 .pre[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .go{height:46px;flex:none;border-radius:14px;background:var(--ink);color:#000;font-weight:700;font-size:16px}
 .go:active{opacity:.8}
@@ -474,13 +482,14 @@ const hol=k=>S.opt.hol?holidays(+k.slice(0,4))[k]||'':'';
 
 /* 保存 */
 const KEY='kuroban.v1';
-const DEF=()=>({todos:[],events:[],routine:[],rdone:{},counts:[],memo:'',focus:{},opt:{hol:true,sound:true,awake:true,work:25,rest:5,theme:'flip',view:'board',v:2},tm:{mode:'timer',dur:25*60,left:25*60,run:false,end:0,phase:'work',round:1,label:'',tid:''}});
+const cleanRate=v=>typeof v==='number'&&Number.isFinite(v)?Math.round(Math.min(2,Math.max(1,v))*100)/100:1.5;
+const DEF=()=>({todos:[],events:[],routine:[],rdone:{},counts:[],memo:'',focus:{},opt:{hol:true,sound:true,awake:true,work:25,rest:5,theme:'flip',view:'board',v:2},tm:{mode:'timer',dur:25*60,left:25*60,run:false,end:0,phase:'work',round:1,label:'',tid:'',fastRate:1.5}});
 function norm(j){const d=DEF(),o=j&&typeof j==='object'?j:{},L=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&typeof x.id==='string'):[];const D=s=>/^\d{4}-\d\d-\d\d$/.test(s),T=s=>/^\d\d:\d\d$/.test(s)?s:'';
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  return {todos:L(o.todos).map(t=>({id:t.id,t:String(t.t||''),due:D(t.due)?t.due:'',star:!!t.star,done:D(t.done)?t.done:'',note:String(t.note||''),min:+t.min||0,est:Math.max(0,Math.round(+t.est||0)),at:+t.at||0,rid:typeof t.rid==='string'?t.rid:''})),
   events:L(o.events).filter(e=>D(e.date)).map(e=>({id:e.id,t:String(e.t||''),date:e.date,s:T(e.s),e:T(e.e),rep:!!e.rep,until:D(e.until)?e.until:'',skip:Array.isArray(e.skip)?e.skip.filter(D):[]})),
   routine:L(o.routine).map(r=>({id:r.id,t:String(r.t||''),days:Array.isArray(r.days)?r.days.filter(n=>n>=0&&n<=6):[0,1,2,3,4,5,6],hol:!!r.hol,last:D(r.last)?r.last:''})),rdone:obj(o.rdone),counts:L(o.counts).filter(c=>D(c.date)).map(c=>({id:c.id,t:String(c.t||''),date:c.date})),
-  memo:String(o.memo||''),focus:obj(o.focus),opt:{...d.opt,...obj(o.opt),v:2,...(obj(o.opt).theme==='horizon'&&!obj(o.opt).v?{theme:'flip'}:{})},tm:{...d.tm,...obj(o.tm)}}}
+  memo:String(o.memo||''),focus:obj(o.focus),opt:{...d.opt,...obj(o.opt),v:2,...(obj(o.opt).theme==='horizon'&&!obj(o.opt).v?{theme:'flip'}:{})},tm:{...d.tm,...obj(o.tm),fastRate:cleanRate(obj(o.tm).fastRate)}}}
 let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=DEF()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存できませんでした。端末の空きを確かめてください');return false}}
 const V={week:0,td:'today',when:'today'};
@@ -589,7 +598,9 @@ function cdSheet(c){const B=[['やめる',''],['|'],[c?'保存':'足す','m',v=>
 
 /* タイマー。終わる時刻でおぼえるので、画面を消しても時間はずれない */
 const T=()=>S.tm;let ring=0,AC=null;
-const tmLeft=()=>T().run?(T().end-Date.now())/1000:T().left;
+const tmRate=()=>T().mode==='fast'?cleanRate(T().fastRate):1;
+const tmLeft=()=>T().run?(T().end-Date.now())/1000*tmRate():T().left;
+const realTime=s=>{const q=Math.max(0,Math.ceil(s)),h=Math.floor(q/3600);return (h?h+':':'')+pad2(Math.floor(q/60)%60)+':'+pad2(q%60)};
 function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}}
 function bell(){if(!AC||!S.opt.sound)return;const t=AC.currentTime;[[0,880],[.18,1174.7],[.36,880]].forEach(([d,f])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.35,t+d+.01);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.start(t+d);o.stop(t+d+1)})}
 function stopRing(){clearInterval(ring);ring=0;$('#timer').classList.remove('ring')}
@@ -597,17 +608,17 @@ function startRing(){stopRing();$('#timer').classList.add('ring');bell();let n=0
 function setDur(s){const t=T();t.dur=t.left=s;t.run=false}
 function logFocus(sec,at){const m=Math.round(sec/60);if(m<1)return;const k=ymd(at);S.focus[k]=(S.focus[k]||0)+m;const d=S.todos.find(x=>x.id===T().tid);if(d)d.min+=m}
 function finish(){const t=T(),at=new Date(t.end);if(t.mode==='pomo'){if(t.phase==='work'){logFocus(t.dur,at);t.phase='rest';setDur(S.opt.rest*60);toast('集中おつかれさまでした。休憩にしましょう')}else{t.phase='work';t.round++;setDur(S.opt.work*60);toast('休憩おわり。次の集中へ')}}
- else{logFocus(t.dur,at);t.run=false;t.left=0;toast('時間になりました')}
+ else{if(t.mode!=='fast')logFocus(t.dur,at);t.run=false;t.left=0;toast('時間になりました')}
  save();draw();Date.now()-at<60000&&startRing()}
 function drawTimer(){const t=T(),sw=t.mode==='watch';let s=tmLeft();if(t.run&&!sw&&s<=0){finish();return}
  if(sw)s=t.run?(Date.now()-t.end)/1000:t.left;
  const c=sw?Math.floor(s):Math.ceil(s),h=Math.floor(c/3600),x=(h?h+':':'')+pad2(Math.floor(c/60)%60)+':'+pad2(c%60),N=$('#tmNum');
  setDg(N,x);N.className='dig'+(h?' l':'');
  const f=sw?(s%60)/60:t.dur?Math.max(0,Math.min(1,s/t.dur)):0;drawDial(f,sw,sw?60:t.dur);const B=$('#timer').classList;B.toggle('run',t.run);B.toggle('soon',!sw&&s>0&&s<=Math.min(60,t.dur*.2)&&(t.run||s<t.dur));
- put('tmTabs',[['timer','タイマー'],['pomo','集中と休憩'],['watch','計測']].map(([v,l])=>`<button class="tab" data-a="tmMode" data-v="${v}" aria-pressed="${t.mode===v}">${l}</button>`).join(''));
- put('tmTop',esc(t.mode==='pomo'?(t.phase==='work'?`集中 ${t.round}回目`:'休憩'):''));put('tmSub',esc(t.label));
+ put('tmTabs',[['timer','タイマー'],['fast','早送り'],['pomo','集中'],['watch','計測']].map(([v,l])=>`<button class="tab" data-a="tmMode" data-v="${v}" aria-pressed="${t.mode===v}" aria-label="${v==='pomo'?'集中と休憩':l}">${l}</button>`).join(''));
+ put('tmTop',esc(t.mode==='fast'?`${tmRate().toFixed(2)}倍速`:t.mode==='pomo'?(t.phase==='work'?`集中 ${t.round}回目`:'休憩'):''));put('tmSub',esc(t.mode==='fast'?`実時間 ${realTime(s/tmRate())}`:t.label));
  const P=S.focus[today()]||0;
- put('tmPre',t.mode==='timer'?`<div class="pres">${[3,5,10,15,25,50].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='pomo'?`<p class="pinfo"><span>集中<b>${S.opt.work}分</b></span><span>休憩<b>${S.opt.rest}分</b></span><span>今日の集中<b>${durT(P)}</b></span></p>`:'');
+ put('tmPre',t.mode==='fast'?`<div class="pres fastpres"><button class="pre rate n" data-a="speed" aria-label="早送りの速度を設定">${tmRate().toFixed(2)}<small>倍速</small></button>${[3,5,10,15].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='timer'?`<div class="pres">${[3,5,10,15,25,50].map(m=>`<button class="pre n" data-a="pre" data-v="${m}" aria-pressed="${t.dur===m*60}">${m}<small>分</small></button>`).join('')}</div>`:t.mode==='pomo'?`<p class="pinfo"><span>集中<b>${S.opt.work}分</b></span><span>休憩<b>${S.opt.rest}分</b></span><span>今日の集中<b>${durT(P)}</b></span></p>`:'');
  $('#tmGo').textContent=ring?'止める':t.run?'一時停止':sw?(t.left?'再開':'スタート'):t.left<t.dur&&t.left>0?'再開':'スタート'}
 // 円：残りの面は12時までを残して、時計回りに減っていく。計測は1分で1周ふえる
 const PT=(a,R)=>{const q=(a-90)*Math.PI/180;return (100+R*Math.cos(q)).toFixed(2)+' '+(100+R*Math.sin(q)).toFixed(2)};
@@ -622,7 +633,9 @@ function drawDial(f,sw,dur){const a=sw?0:(1-f)*360,b=sw?f*360:360,w=b-a;
  for(let i=0;i<60;i++)h+=`<line x1="100" y1="${i%5?17:15}" x2="100" y2="20" transform="rotate(${i*6} 100 100)"/>`;
  for(let m=st;m<D-st*.3;m+=st){const g=sw?m/D*360:(D-m)/D*360,[x,y]=PT(g,93).split(' ');h+=`<text x="${x}" y="${y}">${m}</text>`}
  const [zx,zy]=[100,7];h+=`<text x="${zx}" y="${zy}">${sw?60:Math.round(D*10)/10}</text>`;put('tk',h)}
-function tmStart(){const t=T();audio();if(t.mode==='watch')t.end=Date.now()-t.left*1000;else{if(t.left<=0)t.left=t.dur;t.end=Date.now()+t.left*1000}t.run=true;wake()}
+function tmStart(){const t=T();audio();if(t.mode==='watch')t.end=Date.now()-t.left*1000;else{if(t.left<=0)t.left=t.dur;t.end=Date.now()+t.left*1000/tmRate()}t.run=true;wake()}
+function setFastRate(v){const t=T(),r=cleanRate(v);if(t.mode==='fast'&&t.run){const now=Date.now(),s=(t.end-now)/1000*tmRate();if(s<=0)finish();else{t.left=s;t.end=now+s*1000/r}}t.fastRate=r;save();draw()}
+function speedSheet(){const t=T();if(t.mode!=='fast')return;sheet('早送りタイマーの速度',`<div class="ratebox"><output class="ratevalue" id="speedValue">${tmRate().toFixed(2)}倍</output><input type="range" name="speed" aria-label="早送りタイマーの倍率" min="1" max="2" step="0.01" value="${tmRate()}"><div class="endpoints"><span>1倍（通常）</span><span>2倍（早送り）</span></div><p class="note" id="speedHint"></p></div>`,[['やめる',''],['|'],['決める','m',v=>setFastRate(Number(v.speed))]]);const i=$('#dlg [name=speed]'),out=$('#speedValue'),hint=$('#speedHint');const sync=()=>{const r=Number(i.value);out.textContent=r.toFixed(2)+'倍';hint.textContent=`タイマー5分 → 実時間 ${realTime(300/r)}`};i.addEventListener('input',sync);sync()}
 function tmReset(){const t=T();stopRing();t.run=false;if(t.mode==='watch')t.left=0;else{if(t.mode==='pomo'){t.phase='work';t.round=1;t.dur=S.opt.work*60}t.left=t.dur}t.label=t.tid=''}
 function customSheet(){const t=T();if(t.mode==='watch'||t.run)return;if(t.mode==='pomo')sheet('集中と休憩の長さ',`<div class="row">${inp('w','集中（分）',S.opt.work,'type="number" inputmode="numeric" min="1" max="180"')}${inp('r','休憩（分）',S.opt.rest,'type="number" inputmode="numeric" min="1" max="60"')}</div>`,[['やめる',''],['|'],['決める','m',v=>{const w=+v.w,r=+v.r;if(!(w>=1&&w<=180&&r>=1&&r<=60))return '集中は1〜180分、休憩は1〜60分で入れてください';S.opt.work=Math.round(w);S.opt.rest=Math.round(r);setDur((t.phase==='work'?S.opt.work:S.opt.rest)*60);save();draw()}]]);
  else sheet('タイマーの時間',`<div class="row">${inp('m','分',Math.floor(t.dur/60),'type="number" inputmode="numeric" min="0" max="599"')}${inp('s','秒',t.dur%60,'type="number" inputmode="numeric" min="0" max="59"')}</div>`,[['やめる',''],['|'],['決める','m',v=>{const n=Math.round(+v.m*60+ +v.s);if(!(n>=1&&n<=35999))return '1秒から599分までで入れてください';setDur(n);save();draw()}]])}
@@ -666,7 +679,7 @@ const focusMin=()=>{const c=canDo();return c.t?estOf(c.t):c.gap>=5&&c.gap<S.opt.
 function drawHero(){if(!DK())return;const t=T(),d=new Date(),{n,c,x}=NB();let f=0,K,N,B,sub='',on=!idle();
  put('dkClk',`<b>${d.getHours()}:${pad2(d.getMinutes())}</b><span>${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]}曜日${hol(today())?'・'+hol(today()):''}</span>`);
  if(on){const w=t.mode==='watch',s=w?(t.run?(Date.now()-t.end)/1000:t.left):Math.max(0,tmLeft()),q=w?Math.floor(s):Math.ceil(s),h=Math.floor(q/3600);
-  N=(h?h+':':'')+pad2(Math.floor(q/60)%60)+':'+pad2(q%60);f=w?s%60/60:t.dur?s/t.dur:0;K=ring?'時間になりました':w?'計測':t.mode==='pomo'&&t.phase==='rest'?'休憩':t.run?'集中、残り':'一時停止中';B=ring?'止める':t.run?'一時停止':'再開';sub=t.label}
+  N=(h?h+':':'')+pad2(Math.floor(q/60)%60)+':'+pad2(q%60);f=w?s%60/60:t.dur?s/t.dur:0;K=ring?'時間になりました':w?'計測':t.mode==='pomo'&&t.phase==='rest'?'休憩':t.mode==='fast'?`早送り ${tmRate().toFixed(2)}倍${t.run?'、残り':'・一時停止'}`:t.run?'集中、残り':'一時停止中';B=ring?'止める':t.run?'一時停止':'再開';sub=t.mode==='fast'?`実時間 ${realTime(s/tmRate())}`:t.label}
  else{const m=x&&(!c||mins(x.s)-mins(n)<=10)?mins(x.s)-mins(n):c&&c.e?mins(c.e)-mins(n):null;
   K=m===null?(c?c.t:'このあとの予定はありません'):c&&!(x&&mins(x.s)-mins(n)<=10)?'いまの予定、残り':'次の予定まで';N=m===null?hm().replace(/^0/,''):big(m);f=m===null?0:Math.min(1,m/60);B=focusMin()+'分集中する';const q=canDo();sub=q.t?q.t.t:''}
  put('dkK',esc(K));put('dkN',N);$('#dkN').className=N.replace(/<[^>]*>/g,'').length>4?'l':'';put('dkGoB',B);put('dkS',esc(sub));$('#dkR').hidden=!on||!!ring;
@@ -695,7 +708,7 @@ const find=(L,id)=>L.find(x=>x.id===id);
 const ACT={
  view:v=>{if($('#timer').classList.contains('full'))ACT.full();setView(v);save();draw();scrollTo(0,0)},dkAdd,dkEv:()=>evSheet(null,today()),
  dkGo:()=>{if(!idle()){ACT.go();drawDesk();return}dkStart(canDo().t,focusMin())},
- dkPlay:v=>{const t=find(S.todos,v),m=T();if(m.tid===v&&!idle()){ACT.go();drawDesk();return}if(m.run&&m.mode!=='watch'){m.tid=v;m.label=t.t;save();draw();toast('いまのタイマーを、このタスクに切りかえました');return}dkStart(t,estOf(t))},
+ dkPlay:v=>{const t=find(S.todos,v),m=T();if(m.tid===v&&!idle()){ACT.go();drawDesk();return}if(m.run&&m.mode!=='watch'&&m.mode!=='fast'){m.tid=v;m.label=t.t;save();draw();toast('いまのタイマーを、このタスクに切りかえました');return}dkStart(t,estOf(t))},
  set:setSheet,exp,imp,theme:themeSheet,pick:v=>{setTheme(v);save();draw();$$('.th').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
  full:()=>{const o=$('#timer').classList.toggle('full');$('#fullB').setAttribute('aria-label',o?'もとの大きさにもどす':'タイマーを大きく表示');wake()},
  wk:v=>{V.week=v==='0'?0:V.week+ +v;drawWeek()},day:v=>daySheet(v),ev:(v,b)=>evSheet(v,b.dataset.k),
@@ -703,12 +716,12 @@ const ACT={
  tdTab:v=>{V.td=v;drawTodo();$('#tds').scrollTop=0},when:v=>{V.when=v;drawTodo()},tdEdit:v=>{const t=find(S.todos,v);t&&tdSheet(t)},
  star:v=>{const t=find(S.todos,v);t.star=!t.star;save();draw()},
  chk:v=>{const t=find(S.todos,v),o=t.done;t.done=o?'':today();if(!o&&T().tid===v&&!T().run)T().tid=T().label='';save();draw();if(!o)toast('終わりました','もどす',()=>{t.done='';save();draw()})},
- play:v=>{const t=find(S.todos,v),m=T();stopRing();if(m.mode==='watch'){m.mode='timer';setDur(25*60)}m.tid=v;m.label=t.t;if(!m.run)tmStart();save();draw()},
+ play:v=>{const t=find(S.todos,v),m=T();stopRing();if(m.mode==='watch'||m.mode==='fast'){m.mode='timer';setDur(25*60)}m.tid=v;m.label=t.t;if(!m.run)tmStart();save();draw()},
  rtEdit:rtList,rtEd:v=>{const r=find(S.routine,v);r&&rtSheet(r)},wdset:v=>WO.forEach(d=>{$(`#dlg [name=d${d}]`).checked=v.includes(d)}),
  cdNew:()=>cdSheet(null),cd:v=>cdSheet(find(S.counts,v)),
  memoTodo:()=>{const L=S.memo.split('\n').map(s=>s.replace(/^[\s・\-*•]+/,'').trim()).filter(Boolean);if(!L.length){toast('メモに何か書いてから押してください');return}sheet('メモをTodoに入れる',L.map((l,i)=>`<label class="c"><input type="checkbox" name="l${i}">${esc(l)}</label>`).join('')+'<p class="note">選んだ行を、日付なしのTodoに足します。メモはそのまま残ります。</p>',[['やめる',''],['|'],['足す','m',v=>{const P=L.filter((_,i)=>v['l'+i]);if(!P.length)return '入れる行を選んでください';P.forEach(l=>addTodo(l,''));V.td='all';save();draw();toast(P.length+'件足しました')}]])},
- tmMode:v=>{const t=T();if(t.mode===v)return;stopRing();const a=t.label,b=t.tid;t.mode=v;if(v==='timer')t.dur=25*60;tmReset();if(v!=='watch'){t.label=a;t.tid=b}save();draw()},
- pre:v=>{stopRing();setDur(v*60);save();draw()},reset:()=>{tmReset();save();draw()},custom:()=>{if(ring){stopRing();drawTimer()}else customSheet()},
+ tmMode:v=>{const t=T();if(t.mode===v)return;stopRing();const a=t.label,b=t.tid;t.mode=v;if(v==='timer')t.dur=25*60;else if(v==='fast')t.dur=5*60;tmReset();if(v!=='watch'&&v!=='fast'){t.label=a;t.tid=b}save();draw()},
+ speed:speedSheet,pre:v=>{stopRing();setDur(v*60);save();draw()},reset:()=>{tmReset();save();draw()},custom:()=>{if(ring){stopRing();drawTimer()}else customSheet()},
  go:()=>{const t=T();if(ring){stopRing();drawTimer();return}if(t.run){t.left=t.mode==='watch'?(Date.now()-t.end)/1000:Math.max(0,tmLeft());t.run=false}else tmStart();save();drawTimer()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)ACT[b.dataset.a](b.dataset.v,b)});
